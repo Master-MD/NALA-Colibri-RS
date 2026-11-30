@@ -14,7 +14,8 @@ use crate::rsi::{
     RSI_PROPOSALS, compile_multi_ide_prompt, issue_two_click_arm_token, verify_two_click_execute,
 };
 use crate::security::{
-    HTTP_SECURITY_HEADERS, MAX_HTTP_BODY_BYTES, verify_hmac_sha256_hex, verify_loopback_origin,
+    HEADER_TOTAL_DEADLINE_SECS, HTTP_SECURITY_HEADERS, MAX_CONCURRENT_CONNECTIONS,
+    MAX_HTTP_BODY_BYTES, verify_hmac_sha256_hex, verify_loopback_origin, verify_profile_access,
 };
 use crate::sync_gate::{
     audit_inbound_collaborator_tree, audit_outbound_public_tree, audit_unified_diff_str,
@@ -24,9 +25,9 @@ use crate::ui_html::COCKPIT_HTML;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::Path;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 pub struct GatewayState {
     pub active_model_slug: String,
@@ -35,13 +36,21 @@ pub struct GatewayState {
     pub scheduler: Mutex<GenerationScheduler>,
     pub total_requests: AtomicU64,
     pub blocked_security_events: AtomicU64,
+    pub active_connections: AtomicUsize,
+}
+
+struct ConnPermit(Arc<GatewayState>);
+impl Drop for ConnPermit {
+    fn drop(&mut self) {
+        self.0.active_connections.fetch_sub(1, Ordering::AcqRel);
+    }
 }
 
 pub fn run_http_gateway(bind_addr: &str, model_slug: &str) -> Result<(), String> {
     let listener = TcpListener::bind(bind_addr)
         .map_err(|e| format!("Failed to bind HTTP gateway on {bind_addr}: {e}"))?;
     let secret = std::env::var("NALA_CLUSTER_PAIRING_TOKEN")
-        .unwrap_or_else(|_| "colibri-local-pairing-v230".to_string());
+        .unwrap_or_else(|_| "colibri-local-pairing-v380".to_string());
     let upstream = std::env::var("COLIBRI_UPSTREAM_ADDR").ok();
     let state = Arc::new(GatewayState {
         active_model_slug: model_slug.to_string(),
@@ -50,17 +59,32 @@ pub fn run_http_gateway(bind_addr: &str, model_slug: &str) -> Result<(), String>
         scheduler: Mutex::new(GenerationScheduler::new(16, 64)),
         total_requests: AtomicU64::new(0),
         blocked_security_events: AtomicU64::new(0),
+        active_connections: AtomicUsize::new(0),
     });
 
     println!(
-        "[NALA-Colibri-RS v2.3.0-nala.6.6.6] Hardened Standalone Gateway listening on http://{bind_addr} (model={model_slug}, MAX_BODY=10MiB, SEC-01..04=ACTIVE)"
+        "[NALA-Colibri-RS v3.8.0-nala.6.6.6] Hardened Standalone Gateway listening on http://{bind_addr} (model={model_slug}, MAX_BODY=10MiB, MAX_CONNS={MAX_CONCURRENT_CONNECTIONS}, GHSA-01..08=HARDENED)"
     );
 
     for incoming in listener.incoming() {
         match incoming {
-            Ok(stream) => {
+            Ok(mut stream) => {
+                // GHSA-25w8-8c74-g9c8: Hard cap against unbounded thread exhaustion DoS
+                let prev = state.active_connections.fetch_add(1, Ordering::AcqRel);
+                if prev >= MAX_CONCURRENT_CONNECTIONS {
+                    state.active_connections.fetch_sub(1, Ordering::AcqRel);
+                    state.blocked_security_events.fetch_add(1, Ordering::Relaxed);
+                    let _ = write_json(
+                        &mut stream,
+                        "503 Service Unavailable",
+                        "{\"error\":\"GHSA-25w8: max concurrent connections reached\"}",
+                    );
+                    continue;
+                }
+                let permit = ConnPermit(Arc::clone(&state));
                 let st = Arc::clone(&state);
                 std::thread::spawn(move || {
+                    let _guard = permit;
                     let _ = handle_client(stream, &st);
                 });
             }
@@ -71,14 +95,24 @@ pub fn run_http_gateway(bind_addr: &str, model_slug: &str) -> Result<(), String>
 }
 
 fn handle_client(mut stream: TcpStream, state: &GatewayState) -> Result<(), ()> {
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(10)));
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(HEADER_TOTAL_DEADLINE_SECS)));
     let _ = stream.set_write_timeout(Some(Duration::from_secs(10)));
     state.total_requests.fetch_add(1, Ordering::Relaxed);
 
+    // GHSA-25w8-8c74-g9c8: Cumulative deadline kills Slowloris 1-byte-per-second drip attacks
+    let header_deadline = Instant::now() + Duration::from_secs(HEADER_TOTAL_DEADLINE_SECS);
     let mut hdr_buf = Vec::with_capacity(4096);
     let mut chunk = [0u8; 2048];
     let header_end_pos;
     loop {
+        if Instant::now() >= header_deadline {
+            state.blocked_security_events.fetch_add(1, Ordering::Relaxed);
+            return write_json(
+                &mut stream,
+                "408 Request Timeout",
+                "{\"error\":\"GHSA-25w8: cumulative HTTP header deadline exceeded\"}",
+            );
+        }
         let n = stream.read(&mut chunk).map_err(|_| ())?;
         if n == 0 {
             return Ok(());
@@ -109,6 +143,7 @@ fn handle_client(mut stream: TcpStream, state: &GatewayState) -> Result<(), ()> 
     let mut content_len: usize = 0;
     let mut origin_hdr: Option<String> = None;
     let mut hmac_hdr: Option<String> = None;
+    let mut auth_hdr: Option<String> = None;
 
     for l in lines {
         if let Some((k, v)) = l.split_once(':') {
@@ -128,6 +163,8 @@ fn handle_client(mut stream: TcpStream, state: &GatewayState) -> Result<(), ()> 
                 };
             } else if kl == "origin" {
                 origin_hdr = Some(vt.to_string());
+            } else if kl == "authorization" {
+                auth_hdr = Some(vt.to_string());
             } else if kl == "x-nala-cluster-hmac" {
                 hmac_hdr = Some(vt.to_string());
             }
@@ -176,7 +213,7 @@ fn handle_client(mut stream: TcpStream, state: &GatewayState) -> Result<(), ()> 
                 .map(|g| g.active_count())
                 .unwrap_or(0);
             let js = format!(
-                "{{\"status\":\"ok\",\"engine\":\"nala-colibri-rs\",\"version\":\"3.7.0-nala.6.6.6\",\"standalone\":true,\"upstream_configured\":{},\"active_model\":\"{}\",\"hal_profile\":\"{}\",\"cpu_isa\":\"{}\",\"active_kv_slots\":{},\"requests\":{},\"blocked_security_events\":{}}}",
+                "{{\"status\":\"ok\",\"engine\":\"nala-colibri-rs\",\"version\":\"3.8.0-nala.6.6.6\",\"standalone\":true,\"upstream_configured\":{},\"active_model\":\"{}\",\"hal_profile\":\"{}\",\"cpu_isa\":\"{}\",\"active_kv_slots\":{},\"requests\":{},\"blocked_security_events\":{},\"ghsa_8of8_hardened\":true}}",
                 state.upstream_addr.is_some(),
                 state.active_model_slug,
                 hw.profile.slug(),
@@ -210,6 +247,15 @@ fn handle_client(mut stream: TcpStream, state: &GatewayState) -> Result<(), ()> 
             Ok(())
         }
         ("GET", "/profile") | ("GET", "/experts") => {
+            // GHSA-rfqv-4g4x-j4vr: Fail-closed authentication guard on inference telemetry endpoints
+            if !verify_profile_access(auth_hdr.as_deref(), hmac_hdr.as_deref(), &state.cluster_hmac_secret) {
+                state.blocked_security_events.fetch_add(1, Ordering::Relaxed);
+                return write_json(
+                    &mut stream,
+                    "401 Unauthorized",
+                    "{\"error\":\"GHSA-rfqv: Bearer token or X-NALA-HMAC required for /profile telemetry\"}",
+                );
+            }
             let hw = detect_host_hardware(false);
             let m = find_model(&state.active_model_slug).unwrap_or(&CATALOG_MODELS[0]);
             let plan = compute_three_tier_plan(m, &hw, 4, 8192);

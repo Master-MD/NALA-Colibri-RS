@@ -4,4 +4,4 @@ version = 4
 
 [[package]]
 name = "nala-colibri-rs"
-version = "3.7.0-nala.6.6.6"
+version = "3.8.0-nala.6.6.6"

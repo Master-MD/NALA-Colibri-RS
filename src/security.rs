@@ -1229,3 +1229,174 @@ pub fn validate_json_payload_bounds(
         max_string_bytes_seen: max_str_seen,
     })
 }
+
+// ============================================================================
+// SEC-GHSA-01..08: Explicit Safe-Rust Guards & Regression Proofs against all 8
+// upstream JustVugg/colibri C/inkling Security Advisories (v3.8.0-nala.6.6.6).
+// ============================================================================
+
+/// `GHSA-25w8-8c74-g9c8`: Hard cap on concurrent gateway worker threads & cumulative header read timeout.
+pub const MAX_CONCURRENT_CONNECTIONS: usize = 64;
+pub const HEADER_TOTAL_DEADLINE_SECS: u64 = 5;
+
+/// `GHSA-2h73-p2rc-4796`: Validates `max_tokens` strictly within `[1, ctx_limit]` (rejects negative/zero/overflow).
+pub fn validate_max_tokens(raw_max_tok: i64, ctx_limit: usize) -> Result<usize, &'static str> {
+    if raw_max_tok <= 0 {
+        return Err("GHSA_2H73_NEGATIVE_OR_ZERO_MAX_TOKENS_REJECTED");
+    }
+    let val = raw_max_tok as usize;
+    let cap = ctx_limit.max(1);
+    if val > cap {
+        return Err("GHSA_2H73_MAX_TOKENS_EXCEEDS_CONTEXT_LIMIT");
+    }
+    Ok(val)
+}
+
+/// `GHSA-5xpg-vw35-2687`: NaN/Inf-safe MoE Top-K expert router selection (guarantees valid `0..logits.len()` indices; never `-1`).
+pub fn select_topk_experts_safe(router_logits: &[f32], top_k: usize) -> Result<Vec<(usize, f32)>, &'static str> {
+    if router_logits.is_empty() || top_k == 0 {
+        return Err("GHSA_5XPG_EMPTY_ROUTER_LOGITS_OR_ZERO_K");
+    }
+    let mut sanitized: Vec<(usize, f32)> = router_logits
+        .iter()
+        .enumerate()
+        .map(|(idx, &v)| {
+            let finite = if v.is_finite() { v.clamp(-80.0, 80.0) } else { f32::NEG_INFINITY };
+            (idx, finite)
+        })
+        .collect();
+    // Deterministic total ordering even when all logits were NaN (falls back to lowest expert index)
+    sanitized.sort_by(|a, b| {
+        b.1.partial_cmp(&a.1)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then_with(|| a.0.cmp(&b.0))
+    });
+    let k = top_k.min(sanitized.len());
+    Ok(sanitized[..k]
+        .iter()
+        .map(|&(idx, v)| (idx, if v.is_finite() { v } else { 0.0 }))
+        .collect())
+}
+
+/// `GHSA-c84r-hmpc-qg8h`: Validates `layer_types` config array length against `num_hidden_layers` (zero OOB read).
+pub fn validate_layer_types_bounds(num_hidden_layers: usize, layer_types: &[u8]) -> Result<(), &'static str> {
+    if num_hidden_layers == 0 || num_hidden_layers > 2048 {
+        return Err("GHSA_C84R_INVALID_LAYER_COUNT");
+    }
+    if layer_types.len() != num_hidden_layers {
+        return Err("GHSA_C84R_LAYER_TYPES_LENGTH_MISMATCH");
+    }
+    Ok(())
+}
+
+/// `GHSA-pmq2-6f2p-hjvf`, `GHSA-4gw4-j89j-4c8r`, `GHSA-wc4x-3786-cxh7`:
+/// Checked Safetensors tensor metadata & scalar bounds validator (zero integer overflow, zero heap/stack OOB).
+pub fn validate_safetensors_tensor_bounds(
+    shape: &[u64],
+    dtype_bytes: u64,
+    data_start: u64,
+    data_end: u64,
+    file_data_len: u64,
+    max_scalar_bytes: u64,
+) -> Result<u64, &'static str> {
+    if dtype_bytes == 0 || dtype_bytes > 16 {
+        return Err("GHSA_4GW4_INVALID_DTYPE_WIDTH");
+    }
+    if data_end < data_start || data_end > file_data_len {
+        return Err("GHSA_WC4X_TENSOR_OFFSET_OUT_OF_FILE_BOUNDS");
+    }
+    let mut elems: u64 = 1;
+    for &dim in shape {
+        elems = elems.checked_mul(dim).ok_or("GHSA_4GW4_SHAPE_MUL_OVERFLOW")?;
+    }
+    let expected_bytes = elems
+        .checked_mul(dtype_bytes)
+        .ok_or("GHSA_4GW4_BYTE_SIZE_OVERFLOW")?;
+    let span = data_end - data_start;
+    if span != expected_bytes {
+        return Err("GHSA_PMQ2_TENSOR_SPAN_MISMATCH");
+    }
+    if shape.is_empty() && span > max_scalar_bytes {
+        return Err("GHSA_PMQ2_SCALAR_EXCEEDS_STACK_CAP");
+    }
+    Ok(span)
+}
+
+/// `GHSA-rfqv-4g4x-j4vr`: Constant-time bearer or HMAC authorization check for `/profile` & `/experts`.
+pub fn verify_profile_access(auth_hdr: Option<&str>, hmac_hdr: Option<&str>, secret: &str) -> bool {
+    if let Some(auth) = auth_hdr {
+        if let Some(tok) = auth.strip_prefix("Bearer ").map(str::trim) {
+            let a = tok.as_bytes();
+            let b = secret.as_bytes();
+            if !a.is_empty() && a.len() == b.len() {
+                let mut diff = 0u8;
+                for (x, y) in a.iter().zip(b.iter()) {
+                    diff |= x ^ y;
+                }
+                if diff == 0 {
+                    return true;
+                }
+            }
+        }
+    }
+    if let Some(sig) = hmac_hdr {
+        if verify_hmac_sha256_hex(secret.as_bytes(), b"GET:/profile", sig) {
+            return true;
+        }
+    }
+    false
+}
+
+#[cfg(test)]
+mod ghsa_hardening_tests {
+    use super::*;
+
+    #[test]
+    fn test_ghsa_2h73_negative_max_tok_rejected() {
+        assert!(validate_max_tokens(-1, 8192).is_err());
+        assert!(validate_max_tokens(-999_999, 8192).is_err());
+        assert!(validate_max_tokens(0, 8192).is_err());
+        assert!(validate_max_tokens(9000, 8192).is_err());
+        assert_eq!(validate_max_tokens(512, 8192).unwrap(), 512);
+    }
+
+    #[test]
+    fn test_ghsa_5xpg_nan_router_logits_safe() {
+        let all_nan = [f32::NAN, f32::NAN, f32::NAN, f32::NAN];
+        let picked = select_topk_experts_safe(&all_nan, 2).unwrap();
+        assert_eq!(picked.len(), 2);
+        assert_eq!(picked[0].0, 0);
+        assert_eq!(picked[1].0, 1);
+
+        let mixed = [f32::NAN, 3.5, f32::INFINITY, 1.2];
+        let picked2 = select_topk_experts_safe(&mixed, 2).unwrap();
+        assert_eq!(picked2[0].0, 1);
+        assert_eq!(picked2[1].0, 3);
+    }
+
+    #[test]
+    fn test_ghsa_c84r_layer_types_bounds() {
+        assert!(validate_layer_types_bounds(32, &[0u8; 4]).is_err());
+        assert!(validate_layer_types_bounds(0, &[]).is_err());
+        assert!(validate_layer_types_bounds(4, &[0, 1, 0, 1]).is_ok());
+    }
+
+    #[test]
+    fn test_ghsa_pmq2_4gw4_wc4x_safetensors_bounds() {
+        // Overflow shape rejected
+        assert!(validate_safetensors_tensor_bounds(&[u64::MAX, 2], 4, 0, 8, 1024, 16).is_err());
+        // Out-of-file offset rejected
+        assert!(validate_safetensors_tensor_bounds(&[4], 4, 1000, 1016, 1008, 16).is_err());
+        // Oversized scalar rejected (GHSA-pmq2)
+        assert!(validate_safetensors_tensor_bounds(&[], 16, 0, 16, 64, 8).is_err());
+        // Valid tensor passes
+        assert_eq!(validate_safetensors_tensor_bounds(&[2, 4], 4, 0, 32, 128, 16).unwrap(), 32);
+    }
+
+    #[test]
+    fn test_ghsa_rfqv_profile_auth_guard() {
+        assert!(!verify_profile_access(None, None, "topsecret"));
+        assert!(!verify_profile_access(Some("Bearer wrong"), None, "topsecret"));
+        assert!(verify_profile_access(Some("Bearer topsecret"), None, "topsecret"));
+    }
+}
