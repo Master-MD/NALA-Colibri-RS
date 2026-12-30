@@ -40,7 +40,7 @@ use sync_gate::{
 };
 use system_one::{SystemOneMode, evaluate_system_one};
 
-pub const VERSION: &str = "3.7.0-nala.6.6.6";
+pub const VERSION: &str = "4.0.0-nala.6.6.6";
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -2538,6 +2538,167 @@ diff --git a/build.rs b/build.rs
         assert_eq!(
             crate::security::validate_json_payload_bounds(big_str, 32, 4096, 16),
             Err("SEC_15_JSON_STRING_LEN_EXCEEDED")
+        );
+    }
+
+    #[test]
+    fn test_81_rsi_073_tree_causal_mask64_builds_ancestors_and_rejects_cycles() {
+        // Tree: 0 (root) -> 1 -> 3; 0 -> 2
+        let parents = [-1i8, 0, 0, 1];
+        let m = crate::kernels::build_tree_causal_mask64(&parents).unwrap();
+        assert_eq!(m[0], 0b0001);
+        assert_eq!(m[1], 0b0011);
+        assert_eq!(m[2], 0b0101);
+        assert_eq!(m[3], 0b1011); // sees 0, 1, 3 — NOT sibling 2!
+
+        // Cycle 0 -> 1 -> 0 must be rejected!
+        assert_eq!(
+            crate::kernels::build_tree_causal_mask64(&[1, 0]),
+            Err("TREE_MASK_CYCLE_DETECTED")
+        );
+        // Out-of-bounds parent rejected!
+        assert_eq!(
+            crate::kernels::build_tree_causal_mask64(&[-1, 9]),
+            Err("TREE_MASK_INVALID_PARENT_INDEX")
+        );
+    }
+
+    #[test]
+    fn test_82_rsi_074_weighted_deficit_queue_isolates_interactive_latency() {
+        use crate::expert_store::{WeightedDeficitQueue, WorkloadClass};
+        let mut q = WeightedDeficitQueue::new(4, 2, 1);
+        q.enqueue(WorkloadClass::Interactive, 8);
+        q.enqueue(WorkloadClass::BatchRag, 4);
+        q.enqueue(WorkloadClass::BackgroundDream, 2);
+
+        let mut counts = [0u32; 3];
+        for _ in 0..7 {
+            let cls = q.next_dispatch().unwrap();
+            counts[cls as usize] += 1;
+        }
+        assert_eq!(counts, [4, 2, 1]);
+    }
+
+    #[test]
+    fn test_83_rsi_075_agent_loop_breaker_catches_repeats_and_oscillation() {
+        use crate::system_one::{AgentLoopBreaker, LoopVerdict};
+        let mut lb = AgentLoopBreaker::new();
+        assert_eq!(lb.record_and_check("bash", "{\"cmd\":\"ls\"}"), LoopVerdict::Continue);
+        assert_eq!(lb.record_and_check("bash", "{\"cmd\":\"ls\"}"), LoopVerdict::Continue);
+        assert_eq!(
+            lb.record_and_check("bash", "{\"cmd\":\"ls\"}"),
+            LoopVerdict::BreakIdenticalRepeat
+        );
+
+        let mut lb2 = AgentLoopBreaker::new();
+        assert_eq!(lb2.record_and_check("read", "1"), LoopVerdict::Continue);
+        assert_eq!(lb2.record_and_check("edit", "2"), LoopVerdict::Continue);
+        assert_eq!(lb2.record_and_check("read", "1"), LoopVerdict::Continue);
+        assert_eq!(
+            lb2.record_and_check("edit", "2"),
+            LoopVerdict::BreakOscillationCycle
+        );
+    }
+
+    #[test]
+    fn test_84_rsi_076_sec_colibri_16_pr3625_wildcard_host_blocks_foreign_origin() {
+        // Loopback Host + Loopback Origin passes
+        assert!(crate::security::validate_http_host_and_origin(
+            Some("127.0.0.1:8000"),
+            Some("http://localhost:3000"),
+            None
+        )
+        .is_ok());
+        // DNS-rebinding Host rejected when not allow-listed
+        assert_eq!(
+            crate::security::validate_http_host_and_origin(Some("evil.attacker.tld:8000"), None, None),
+            Err("SEC_16_DNS_REBINDING_HOST_REJECTED")
+        );
+        // Upstream PR #3625: `--allowed-host '*'` MUST STILL reject foreign browser Origins!
+        assert_eq!(
+            crate::security::validate_http_host_and_origin(
+                Some("colibri.local:8000"),
+                Some("https://evil.attacker.tld"),
+                Some("*")
+            ),
+            Err("SEC_16_CROSS_ORIGIN_REJECTED_EVEN_WITH_WILDCARD_HOST")
+        );
+    }
+
+    #[test]
+    fn test_85_rsi_077_colibri_v250_18_families_37_presets_present() {
+        assert_eq!(ENGINE_FAMILIES.len(), 18);
+        assert_eq!(CATALOG_MODELS.len(), 37);
+        for slug in [
+            "qwen4-35b",
+            "qwen4-35b-iq3",
+            "qwen4-35b-fp8",
+            "nemochonk-nano",
+            "amazon-ergo",
+            "hy4-flash",
+            "hy4-flash-iq2",
+            "qwen3-asr-1.7b",
+            "qwen3-asr-0.6b",
+        ] {
+            assert!(find_model(slug).is_some(), "Missing Colibri v2.5.0 model {slug}");
+        }
+    }
+
+    #[test]
+    fn test_86_rsi_078_hy4_3d_mrope_and_nemochonk_madv_willneed_and_pr3602() {
+        // Hy4-Flash 3D M-RoPE [12, 10, 10]: text token (t == h == w) matches 1D RoPE norm preservation
+        let mut text_v = [0.5f32; 64];
+        let norm_in: f32 = text_v.iter().map(|x| x * x).sum::<f32>().sqrt();
+        crate::kernels::mrope_3d_interleaved_rotate(&mut text_v, 42, 42, 42, 500_000.0).unwrap();
+        let norm_out: f32 = text_v.iter().map(|x| x * x).sum::<f32>().sqrt();
+        assert!((norm_in - norm_out).abs() < 1e-4);
+
+        // Vision token (t != h != w) rotates distinct axes differently from text token
+        let mut img_v = [0.5f32; 64];
+        crate::kernels::mrope_3d_interleaved_rotate(&mut img_v, 42, 5, 19, 500_000.0).unwrap();
+        assert_ne!(text_v[2].to_bits(), img_v[2].to_bits());
+
+        // NemoChonk MADV_WILLNEED advisor: >85% RAM auto-enables, <=85% auto-skips
+        let d_hi = crate::expert_store::plan_madv_willneed_prefetch(52.0, 27.0, None);
+        assert!(d_hi.enable_madv_willneed);
+        let d_lo = crate::expert_store::plan_madv_willneed_prefetch(40.0, 62.0, None);
+        assert!(!d_lo.enable_madv_willneed);
+
+        // Upstream #3602: evict stale cached expert before loading replacement
+        let mut slot = Some(17u32);
+        assert_eq!(crate::expert_store::replace_cluster_cached_expert(&mut slot, 99), Some(17));
+        assert_eq!(slot, Some(99));
+    }
+
+    #[test]
+    fn test_87_rsi_079_v250_effort_parser_and_pr3600_slug_collision_guard() {
+        assert_eq!(crate::server::parse_reasoning_effort("{\"output_config\":{\"effort\":\"xhigh\"}}"), "xhigh");
+        assert_eq!(crate::server::parse_reasoning_effort("{\"output_config\":{\"effort\":\"invalid\"}}"), "medium");
+        // Upstream PR #3600/#3573: two preset names that normalize alike must NOT share a filename
+        let s1 = crate::server::unique_preset_slug_key("Qwen4-35B (Fast)");
+        let s2 = crate::server::unique_preset_slug_key("Qwen4_35B_Fast");
+        assert_ne!(s1, s2);
+    }
+
+    #[test]
+    fn test_88_rsi_080_sec_colibri_17_pr3605_pid_reuse_guard() {
+        use crate::security::{ManagedProcessIdentity, verify_pid_identity_before_signal};
+        let recorded = ManagedProcessIdentity {
+            pid: 1337,
+            start_time_ticks: 55_000,
+            exe_hash_fnv1a: 0xabcd_1234,
+        };
+        assert!(verify_pid_identity_before_signal(recorded, recorded).is_ok());
+
+        // Reused PID with different start_time_ticks must abort signal!
+        let reused = ManagedProcessIdentity {
+            pid: 1337,
+            start_time_ticks: 99_999,
+            exe_hash_fnv1a: 0xabcd_1234,
+        };
+        assert_eq!(
+            verify_pid_identity_before_signal(recorded, reused),
+            Err("SEC_17_PID_REUSED_START_TIME_MISMATCH")
         );
     }
 }

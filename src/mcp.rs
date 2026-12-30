@@ -100,7 +100,7 @@ pub fn handle_mcp_jsonrpc(req_line: &str) -> Option<String> {
 
     match method.as_str() {
         "initialize" => Some(format!(
-            "{{\"jsonrpc\":\"2.0\",\"id\":{id_raw},\"result\":{{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{{\"tools\":{{}}}},\"serverInfo\":{{\"name\":\"nala-colibri-rs\",\"version\":\"3.7.0-nala.6.6.6\"}}}}}}"
+            "{{\"jsonrpc\":\"2.0\",\"id\":{id_raw},\"result\":{{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{{\"tools\":{{}}}},\"serverInfo\":{{\"name\":\"nala-colibri-rs\",\"version\":\"4.0.0-nala.6.6.6\"}}}}}}"
         )),
         "ping" => Some(format!("{{\"jsonrpc\":\"2.0\",\"id\":{id_raw},\"result\":{{}}}}")),
         "tools/list" => Some(format!(
@@ -257,7 +257,7 @@ fn execute_mcp_tool(tool_name: &str, raw_body: &str) -> String {
         "start" => "{\"status\":\"READY\",\"endpoint\":\"http://127.0.0.1:8000\",\"security\":\"SEC-COLIBRI-01..04 ACTIVE\"}".to_string(),
         "stop" => "{\"status\":\"STOPPED_CLEANLY\"}".to_string(),
         "status" => format!(
-            "{{\"engine\":\"nala-colibri-rs\",\"version\":\"3.7.0-nala.6.6.6\",\"standalone\":true,\"hal\":\"{}\",\"cpu_isa\":\"{}\",\"security_shield\":\"PASS_SEC_01_04_AND_SYNC_GATE\"}}",
+            "{{\"engine\":\"nala-colibri-rs\",\"version\":\"4.0.0-nala.6.6.6\",\"standalone\":true,\"hal\":\"{}\",\"cpu_isa\":\"{}\",\"security_shield\":\"PASS_SEC_01_04_AND_SYNC_GATE\"}}",
             hw.profile.slug(),
             hw.cpu_isa
         ),

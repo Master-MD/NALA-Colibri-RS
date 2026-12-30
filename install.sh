@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# NALA-Colibri-RS v3.7.0-nala.6.6.6 — Zero-Dependency Multi-Arch Installer (macOS / Linux)
+# NALA-Colibri-RS v4.0.0-nala.6.6.6 — Zero-Dependency Multi-Arch Installer (macOS / Linux)
 set -euo pipefail
 
 REPO="Master-MD/NALA-Colibri-RS"
-VERSION="${NALA_COLIBRI_VERSION:-v3.7.0-nala.6.6.6}"
+VERSION="${NALA_COLIBRI_VERSION:-v4.0.0-nala.6.6.6}"
 INSTALL_DIR="${NALA_INSTALL_DIR:-$HOME/.local/bin}"
 
 OS="$(uname -s | tr '[:upper:]' '[:lower:]')"

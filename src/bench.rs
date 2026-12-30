@@ -9,14 +9,16 @@ use crate::containers::{
 use crate::expert_store::{
     BatchRequest, ChunkedPrefillArbiter, CoActivationMatrix64, ColiParkVault, DynamicBatchPacker,
     ExpertStore, GenerationScheduler, KvPageCompactor, KvPrefixCache, MultiplexedChain64,
-    RadixKvPrefixTree, RegisteredNvmePageRing, SlidingWindowKvRing,
+    RadixKvPrefixTree, RegisteredNvmePageRing, SlidingWindowKvRing, WeightedDeficitQueue,
+    WorkloadClass,
 };
 use crate::kernels::{
-    bf16_to_f32_bulk, cc_norm_k_simd8, deltanet_step_simd8, dequantize_kv_q8_0_block32,
-    f16_to_f32_bulk, flash_attn_online_softmax_simd8, gqa_head_group_scores_simd8,
-    matmul_mla_latent_57x, matmul_q_fp8_e4m3fn, matmul_q_gs64_int4, matmul_q_gs64_int8,
-    matmul_q_mxfp4_fmt7, matmul_q_ternary_158, matmul_small_k_f32_simd4, nsa_topk_blocks,
-    quantize_kv_q8_0_block32, rmsnorm_residual_simd8, rope_yarn_rotate_simd8, swiglu_fused_simd8,
+    bf16_to_f32_bulk, build_tree_causal_mask64, cc_norm_k_simd8, deltanet_step_simd8,
+    dequantize_kv_q8_0_block32, f16_to_f32_bulk, flash_attn_online_softmax_simd8,
+    gqa_head_group_scores_simd8, matmul_mla_latent_57x, matmul_q_fp8_e4m3fn, matmul_q_gs64_int4,
+    matmul_q_gs64_int8, matmul_q_mxfp4_fmt7, matmul_q_ternary_158, matmul_small_k_f32_simd4,
+    mrope_3d_interleaved_rotate, nsa_topk_blocks, quantize_kv_q8_0_block32, rmsnorm_residual_simd8,
+    rope_yarn_rotate_simd8, swiglu_fused_simd8,
 };
 use crate::mcp::handle_mcp_jsonrpc;
 use crate::planner::{
@@ -24,12 +26,13 @@ use crate::planner::{
     recommend_best_model_for_machine,
 };
 use crate::security::{
-    ClusterPeerPinTable, UpstreamCircuitBreaker, hex_encode, hmac_sha256, is_strictly_public_ip,
-    validate_json_payload_bounds, verify_hmac_sha256_hex,
+    ClusterPeerPinTable, ManagedProcessIdentity, UpstreamCircuitBreaker, hex_encode, hmac_sha256,
+    is_strictly_public_ip, validate_http_host_and_origin, validate_json_payload_bounds,
+    verify_hmac_sha256_hex, verify_pid_identity_before_signal,
 };
 use crate::server::ReasoningStreamSplitter;
 use crate::system_one::{
-    BpePrefixCache, PromptNgramLookupMatcher, SystemOneMode, evaluate_system_one,
+    AgentLoopBreaker, BpePrefixCache, PromptNgramLookupMatcher, SystemOneMode, evaluate_system_one,
     trim_tool_output_utf8_safe, verify_dflash2_block_draft,
 };
 use std::hint::black_box;
@@ -802,6 +805,67 @@ pub fn run_all_benchmarks(iterations: u64) -> Vec<BenchRow> {
             black_box((tr.text.len(), st.max_depth_seen));
         }
         results.push(record("B42", "ToolOutputTrimmer + SEC-15 JSON Bounds Guard", iters, t0));
+    }
+
+    // 43. RSI-COLIBRI-073 Speculative Tree-Attention Causal Bitmask Compiler (32-node tree)
+    {
+        let mut parents = [-1i8; 32];
+        for i in 1..32 {
+            parents[i] = ((i - 1) / 2) as i8;
+        }
+        let t0 = Instant::now();
+        for _ in 0..iters {
+            let m = build_tree_causal_mask64(black_box(&parents)).unwrap();
+            black_box(m[31]);
+        }
+        results.push(record("B43", "build_tree_causal_mask64 (32-node tree mask)", iters, t0));
+    }
+
+    // 44. RSI-COLIBRI-074/075 WeightedDeficitQueue O(1) DRR + AgentLoopBreaker Ring Check
+    {
+        let mut q = WeightedDeficitQueue::new(4, 2, 1);
+        q.enqueue(WorkloadClass::Interactive, iters as u32 + 8);
+        q.enqueue(WorkloadClass::BatchRag, iters as u32 + 8);
+        let mut lb = AgentLoopBreaker::new();
+        let t0 = Instant::now();
+        for i in 0..iters {
+            let cls = q.next_dispatch();
+            let v = lb.record_and_check("read_file", if i % 2 == 0 { "{\"p\":\"a\"}" } else { "{\"p\":\"b\"}" });
+            black_box((cls, v));
+        }
+        results.push(record("B44", "WeightedDeficitQueue + AgentLoopBreaker", iters, t0));
+    }
+
+    // 45. RSI-COLIBRI-078 Colibri v2.5.0 Hy4-Flash Interleaved 3D M-RoPE [12, 10, 10] (64d)
+    {
+        let mut v64 = [0.5f32; 64];
+        let t0 = Instant::now();
+        for _ in 0..iters {
+            v64[0] = 0.5;
+            mrope_3d_interleaved_rotate(black_box(&mut v64), 1024, 16, 24, 500_000.0).unwrap();
+            black_box(v64[0]);
+        }
+        results.push(record("B45", "mrope_3d_interleaved_rotate (Hy4 3D [12,10,10])", iters, t0));
+    }
+
+    // 46. RSI-COLIBRI-076/080 SEC-16 Host/Origin (#3625) + SEC-17 PID-Reuse Guard (#3605)
+    {
+        let rec = ManagedProcessIdentity {
+            pid: 4242,
+            start_time_ticks: 99_887_766,
+            exe_hash_fnv1a: 0x1234_5678_9abc_def0,
+        };
+        let t0 = Instant::now();
+        for _ in 0..iters {
+            validate_http_host_and_origin(
+                black_box(Some("127.0.0.1:8000")),
+                black_box(Some("http://127.0.0.1:8000")),
+                Some("*"),
+            )
+            .unwrap();
+            verify_pid_identity_before_signal(black_box(rec), black_box(rec)).unwrap();
+        }
+        results.push(record("B46", "SEC-16 Host/Origin (#3625) + SEC-17 PID Guard", iters, t0));
     }
 
     results

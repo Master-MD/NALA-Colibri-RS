@@ -1,4 +1,4 @@
-# NALA-Colibri-RS (`v3.7.0-nala.6.6.6`) — Documentaziun en Rumantsch Grischun (`RM`)
+# NALA-Colibri-RS (`v4.0.0-nala.6.6.6`) — Documentaziun en Rumantsch Grischun (`RM`)
 
 [Enavos al README principal](../README.md) · [Deutsch](./README_DE.md) · [Français](./README_FR.md) · [Italiano](./README_IT.md) · [English](./README_EN.md) · [Survista da las licenzas (5 linguas)](../LICENSE_SUMMARY_5LANG.md)
 

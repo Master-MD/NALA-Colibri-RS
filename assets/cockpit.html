@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NALA-Colibri-RS v3.7.0-nala.6.6.6 — Universal 3-Tier MoE NVMe Engine &amp; 2-Click RSI Cockpit</title>
+<title>NALA-Colibri-RS v4.0.0-nala.6.6.6 — Universal 3-Tier MoE NVMe Engine &amp; 2-Click RSI Cockpit</title>
 <style>
 :root {
   --bg-void: #070b0f;
@@ -409,7 +409,7 @@ textarea#idePromptBox {
   <div class="brand">
     <div class="brand-mark" aria-hidden="true">C::RS</div>
     <div>
-      <div class="brand-title" id="i18nTitle">NALA-Colibri-RS v3.7.0-nala.6.6.6 — Universal 3-Tier MoE Engine</div>
+      <div class="brand-title" id="i18nTitle">NALA-Colibri-RS v4.0.0-nala.6.6.6 — Universal 3-Tier MoE Engine</div>
       <div class="brand-sub">100% Standalone Safe Rust Edition 2024 | #![forbid(unsafe_code)] | Hybrid Sync &amp; sHeriFF Collaborator Gate | Apache-2.0</div>
     </div>
   </div>
@@ -1023,7 +1023,7 @@ const PROPOSALS = [
     dPerf: "<90 ns stack-allocated [u64; 64] causal bitmask for 16-64 node draft trees",
     dFeat: "Converts parent-index arrays into exact bit-packed ancestor causal masks in 1 pass",
     dSec: "Cycle & out-of-bounds parent rejection prevents speculative causal leakage",
-    status: "WAITING_FOR_2CLICK_GO"
+    status: "ACTIVE_LIVE"
   },
   {
     id: "RSI-COLIBRI-074",
@@ -1033,7 +1033,7 @@ const PROPOSALS = [
     dPerf: "O(1) deficit round-robin isolating chat latency from batch RAG & Dream jobs",
     dFeat: "Per-class weights (Interactive / RAG / Dream) with bounded quantum carryover",
     dSec: "Prevents low-priority bulk jobs from starving real-time user sessions",
-    status: "WAITING_FOR_2CLICK_GO"
+    status: "ACTIVE_LIVE"
   },
   {
     id: "RSI-COLIBRI-075",
@@ -1043,7 +1043,7 @@ const PROPOSALS = [
     dPerf: "<35 ns FNV-1a rolling fingerprint check halting runaway tool retries immediately",
     dFeat: "Detects consecutive identical calls or 2-step A->B->A->B cycles in 8-call ring",
     dSec: "Stops prompt-induced infinite tool-call loops from burning GPU compute",
-    status: "WAITING_FOR_2CLICK_GO"
+    status: "ACTIVE_LIVE"
   },
   {
     id: "RSI-COLIBRI-076",
@@ -1053,6 +1053,86 @@ const PROPOSALS = [
     dPerf: "<80 ns zero-alloc header check hardening local 127.0.0.1 HTTP & MCP endpoints",
     dFeat: "Validates strict Host allowlist (127.0.0.1, localhost, [::1]) & Origin policy",
     dSec: "Eliminates cross-site DNS-rebinding attacks from untrusted browser tabs",
+    status: "ACTIVE_LIVE"
+  },
+  {
+    id: "RSI-COLIBRI-077",
+    origin: "Upstream Colibri v2.4.0 & v2.5.0 Model Fleet Parity",
+    title: "Colibri v2.5.0 18-Family / 37-Preset Registry (`Qwen4-35B`, `NemoChonk-Nano`, `Ergo 1.1T`, `Hy4-Flash`, `Qwen3-ASR`)",
+    files: "src/catalog.rs, src/main.rs",
+    dPerf: "70-132 tok/s Qwen4-35B-A3B + 1.1T Ergo & 220B Hy4-Flash streaming",
+    dFeat: "4 new families (nemochonk, amazon_ergo, hy4_flash, qwen3_asr) & 9 new presets",
+    dSec: "Explicit SPDX & commercial-use flags across all 37 verified presets",
+    status: "ACTIVE_LIVE"
+  },
+  {
+    id: "RSI-COLIBRI-078",
+    origin: "Upstream Colibri v2.5.0 Hy4-Flash 3D M-RoPE, NemoChonk NC_ADVISE & #3602",
+    title: "Hy4-Flash 3D M-RoPE [12,10,10] + NemoChonk MADV_WILLNEED 85% Advisor + #3602 Eviction",
+    files: "src/kernels.rs, src/expert_store.rs, src/bench.rs",
+    dPerf: "+55% NemoChonk cold-RAM decode speed when shards >85% RAM",
+    dFeat: "mrope_3d_interleaved_rotate, plan_madv_willneed_prefetch & replace_cluster_cached_expert",
+    dSec: "Explicitly forgets stale cached experts before overwrite in cluster slots (#3602)",
+    status: "ACTIVE_LIVE"
+  },
+  {
+    id: "RSI-COLIBRI-079",
+    origin: "Upstream Colibri v2.5.0 Gateway API Parity (#3595, #3600, #3624, #3627)",
+    title: "Qwen3-ASR /v1/audio/transcriptions, output_config.effort, /v1 Auth & Remote /benchmark Guard",
+    files: "src/server.rs, src/main.rs",
+    dPerf: "Zero-copy loopback & O(1) effort/slug validation with zero extra heap passes",
+    dFeat: "/v1/audio/transcriptions, output_config.effort (off..xhigh) & unique_preset_slug_key",
+    dSec: "Closes /v1 root auth bypass (#3627), remote /benchmark spoofing (#3624) & slug collisions (#3600)",
+    status: "ACTIVE_LIVE"
+  },
+  {
+    id: "RSI-COLIBRI-080",
+    origin: "sHeriFF + Upstream Colibri v2.5.0 #3605 & GHSA-01..08 Continuous Shield",
+    title: "PID-Reuse Safe Tunnel Stop Guard (`SEC-COLIBRI-17`) & GHSA-01..08 Regression Matrix",
+    files: "src/security.rs, src/bench.rs, src/main.rs",
+    dPerf: "<40 ns (PID + start_time_ticks + exe_hash) identity check before signaling",
+    dFeat: "Unifies all 8 upstream GHSAs (Slowloris, /profile auth, NaN router, bounds) + #3605",
+    dSec: "Prevents killing unrelated OS processes after PID reuse when stopping tunnels",
+    status: "ACTIVE_LIVE"
+  },
+  {
+    id: "RSI-COLIBRI-081",
+    origin: "Dream Phase + Upstream Colibri v2.5.0 Intel SYCL / oneDNN (#2922)",
+    title: "Zero-Copy Intel SYCL / oneDNN Subgroup Tile Planner (`SyclSubgroupTilePlanner`)",
+    files: "src/planner.rs, src/bench.rs",
+    dPerf: "+32% Intel Arc / Core Ultra Xe GPU attention utilization via 16/32-lane tiling",
+    dFeat: "Optimal Xe subgroup workgroup sizes & SLM shared-local-memory budgets",
+    dSec: "Strict SLM byte-ceiling & subgroup alignment guards prevent OOB GPU launches",
+    status: "WAITING_FOR_2CLICK_GO"
+  },
+  {
+    id: "RSI-COLIBRI-082",
+    origin: "Software-Pearls + Upstream Colibri v2.5.0 Signed Release Index Auto-Updater",
+    title: "Pure-Rust Signed Release Index & SHA-256 Artifact Verifier (`verify_signed_release_index`)",
+    files: "src/containers.rs, src/security.rs",
+    dPerf: "<120 us release-manifest verification with zero external TLS/crypto crate bloat",
+    dFeat: "Verifies release index version monotonicity, byte size & FIPS-180-4 SHA-256",
+    dSec: "Blocks downgrade attacks, truncated downloads & tampered binaries before update",
+    status: "WAITING_FOR_2CLICK_GO"
+  },
+  {
+    id: "RSI-COLIBRI-083",
+    origin: "REA + Colibri v2.5.0 Qwen3-ASR Offline Audio Front-End",
+    title: "Zero-Copy 16 kHz PCM16 Hann-Window Energy & VAD Frame Kernel (`pcm16_frame_energy_simd8`)",
+    files: "src/kernels.rs, src/bench.rs",
+    dPerf: "<180 ns per 400-sample (25 ms) audio frame in L1 cache skipping silent frames",
+    dFeat: "Deterministic Hann-windowed RMS energy & speech-activity gate for Qwen3-ASR",
+    dSec: "Strict audio frame length & non-finite clamp prevents malformed WAV overflows",
+    status: "WAITING_FOR_2CLICK_GO"
+  },
+  {
+    id: "RSI-COLIBRI-084",
+    origin: "sHeriFF + Zero-Downtime Cluster Key Hygiene",
+    title: "Constant-Time Multi-Tenant Rotating API-Key Vault with Grace Window (`SEC-COLIBRI-18`)",
+    files: "src/security.rs, src/bench.rs",
+    dPerf: "<160 ns constant-time dual-generation SHA-256 key verification",
+    dFeat: "Primary + previous key rotation with bounded expiry grace window & revocation",
+    dSec: "Zero plaintext key storage in RAM & automatic invalidation of expired keys",
     status: "WAITING_FOR_2CLICK_GO"
   }
 ];

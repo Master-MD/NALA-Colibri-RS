@@ -1,4 +1,4 @@
-# NALA-Colibri-RS (`v3.7.0-nala.6.6.6`) — English Documentation (`EN`)
+# NALA-Colibri-RS (`v4.0.0-nala.6.6.6`) — English Documentation (`EN`)
 
 [Back to Root README](../README.md) · [Deutsch](./README_DE.md) · [Français](./README_FR.md) · [Italiano](./README_IT.md) · [Rumantsch](./README_RM.md) · [5-Language License Summary](../LICENSE_SUMMARY_5LANG.md)
 

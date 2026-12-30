@@ -1672,3 +1672,132 @@ impl DynamicBatchPacker {
         }
     }
 }
+
+/// RSI-COLIBRI-074: Deterministic Multi-Tenant Weighted Deficit Scheduler (`WeightedDeficitQueue`).
+/// Implements O(1) Deficit Round-Robin (DRR) across 3 workload classes (`Interactive = 0`,
+/// `BatchRag = 1`, `BackgroundDream = 2`) with bounded quantum carryover so bulk RAG or Dream jobs
+/// can never starve low-latency interactive chat sessions.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WorkloadClass {
+    Interactive = 0,
+    BatchRag = 1,
+    BackgroundDream = 2,
+}
+
+pub struct WeightedDeficitQueue {
+    weights: [u32; 3],
+    deficits: [u32; 3],
+    pending: [u32; 3],
+    cursor: usize,
+    max_carryover: u32,
+}
+
+impl WeightedDeficitQueue {
+    pub const fn new(w_interactive: u32, w_rag: u32, w_dream: u32) -> Self {
+        let wi = if w_interactive == 0 { 1 } else { w_interactive };
+        let wr = if w_rag == 0 { 1 } else { w_rag };
+        let wd = if w_dream == 0 { 1 } else { w_dream };
+        Self {
+            weights: [wi, wr, wd],
+            deficits: [0, 0, 0],
+            pending: [0, 0, 0],
+            cursor: 0,
+            max_carryover: 16,
+        }
+    }
+
+    pub fn enqueue(&mut self, class: WorkloadClass, count: u32) {
+        let idx = class as usize;
+        self.pending[idx] = self.pending[idx].saturating_add(count);
+    }
+
+    pub fn next_dispatch(&mut self) -> Option<WorkloadClass> {
+        if self.pending.iter().all(|&p| p == 0) {
+            return None;
+        }
+        for _ in 0..6 {
+            let idx = self.cursor;
+            if self.pending[idx] > 0 {
+                if self.deficits[idx] == 0 {
+                    self.deficits[idx] =
+                        (self.deficits[idx].saturating_add(self.weights[idx])).min(self.max_carryover);
+                }
+                if self.deficits[idx] > 0 {
+                    self.deficits[idx] -= 1;
+                    self.pending[idx] -= 1;
+                    if self.deficits[idx] == 0 || self.pending[idx] == 0 {
+                        if self.pending[idx] == 0 {
+                            self.deficits[idx] = 0;
+                        }
+                        self.cursor = (self.cursor + 1) % 3;
+                    }
+                    return Some(match idx {
+                        0 => WorkloadClass::Interactive,
+                        1 => WorkloadClass::BatchRag,
+                        _ => WorkloadClass::BackgroundDream,
+                    });
+                }
+            } else {
+                self.deficits[idx] = 0;
+            }
+            self.cursor = (self.cursor + 1) % 3;
+        }
+        None
+    }
+}
+
+/// RSI-COLIBRI-078 (Upstream Colibri v2.5.0 NemoChonk `NC_ADVISE` & Cluster `#3602`):
+/// Automatically advises whole-expert OS prefetching (`MADV_WILLNEED`) **only** when mapped shard
+/// bytes exceed `85%` of host RAM (avoiding the 2-3% syscall overhead when models already fit in
+/// page cache), with explicit `force_override` (`Some(true/false)` matching `NC_ADVISE=1|0`).
+/// Also provides `#3602` stale-expert eviction verification before overwriting a cluster cache slot.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WholeExpertPrefetchDecision {
+    pub enable_madv_willneed: bool,
+    pub shard_to_ram_pct: u32,
+    pub reason: &'static str,
+}
+
+pub fn plan_madv_willneed_prefetch(
+    mapped_shards_gb: f64,
+    host_ram_gb: f64,
+    force_override: Option<bool>,
+) -> WholeExpertPrefetchDecision {
+    let ram = host_ram_gb.max(0.5);
+    let pct = ((mapped_shards_gb.max(0.0) / ram) * 100.0).round() as u32;
+    if let Some(forced) = force_override {
+        return WholeExpertPrefetchDecision {
+            enable_madv_willneed: forced,
+            shard_to_ram_pct: pct,
+            reason: if forced {
+                "NC_ADVISE_FORCED_ON"
+            } else {
+                "NC_ADVISE_FORCED_OFF"
+            },
+        };
+    }
+    if pct > 85 {
+        WholeExpertPrefetchDecision {
+            enable_madv_willneed: true,
+            shard_to_ram_pct: pct,
+            reason: "AUTO_ENABLE_SHARDS_EXCEED_85PCT_RAM",
+        }
+    } else {
+        WholeExpertPrefetchDecision {
+            enable_madv_willneed: false,
+            shard_to_ram_pct: pct,
+            reason: "AUTO_SKIP_FITS_IN_OS_PAGE_CACHE",
+        }
+    }
+}
+
+/// Upstream Colibri v2.5.0 PR `#3602`: Guarantees an existing cached expert ID in a cluster slot
+/// is explicitly forgotten/evicted before loading another expert ID over it.
+pub fn replace_cluster_cached_expert(
+    slot_resident: &mut Option<u32>,
+    incoming_expert_id: u32,
+) -> Option<u32> {
+    let evicted = slot_resident.take();
+    *slot_resident = Some(incoming_expert_id);
+    evicted
+}

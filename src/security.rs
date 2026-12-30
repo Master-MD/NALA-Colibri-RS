@@ -1347,6 +1347,91 @@ pub fn verify_profile_access(auth_hdr: Option<&str>, hmac_hdr: Option<&str>, sec
     false
 }
 
+/// RSI-COLIBRI-076 / `SEC-COLIBRI-16` (Upstream Colibri v2.5.0 PR `#3625`):
+/// Constant-Time HTTP `Host` & Multi-Origin DNS-Rebinding Validator (`validate_http_host_and_origin`).
+/// Hardens local `127.0.0.1` / `localhost` / `[::1]` HTTP & MCP endpoints against cross-site browser
+/// DNS-rebinding & CSRF attacks. Explicitly enforces upstream `#3625`: even when `allowed_host == "*"`,
+/// an untrusted cross-site `Origin` header is **NEVER** blindly permitted.
+pub fn validate_http_host_and_origin(
+    host_hdr: Option<&str>,
+    origin_hdr: Option<&str>,
+    allowed_host: Option<&str>,
+) -> Result<(), &'static str> {
+    let host_raw = host_hdr.unwrap_or("").trim();
+    if host_raw.is_empty() {
+        return Err("SEC_16_MISSING_HOST_HEADER");
+    }
+    let host_no_port = if host_raw.starts_with('[') {
+        host_raw
+            .find(']')
+            .map(|i| &host_raw[..=i])
+            .unwrap_or(host_raw)
+    } else {
+        host_raw.split(':').next().unwrap_or(host_raw)
+    };
+    let host_low = host_no_port.to_ascii_lowercase();
+    let is_loopback_host = matches!(host_low.as_str(), "127.0.0.1" | "localhost" | "[::1]");
+    let host_ok = is_loopback_host
+        || match allowed_host.map(str::trim) {
+            Some("*") => true,
+            Some(a) if !a.is_empty() => a.eq_ignore_ascii_case(&host_low),
+            _ => false,
+        };
+    if !host_ok {
+        return Err("SEC_16_DNS_REBINDING_HOST_REJECTED");
+    }
+
+    // PR #3625 invariant: `--allowed-host '*'` MUST NOT allow arbitrary cross-site browser Origins!
+    if let Some(orig) = origin_hdr {
+        let o = orig.trim();
+        if !o.is_empty() && !verify_loopback_origin(Some(o)) {
+            let explicit_match = match allowed_host.map(str::trim) {
+                Some(a) if !a.is_empty() && a != "*" => {
+                    let prefix_http = format!("http://{a}");
+                    let prefix_https = format!("https://{a}");
+                    o.eq_ignore_ascii_case(&prefix_http)
+                        || o.eq_ignore_ascii_case(&prefix_https)
+                        || o.to_ascii_lowercase().starts_with(&format!("{prefix_http}:"))
+                        || o.to_ascii_lowercase().starts_with(&format!("{prefix_https}:"))
+                }
+                _ => false,
+            };
+            if !explicit_match {
+                return Err("SEC_16_CROSS_ORIGIN_REJECTED_EVEN_WITH_WILDCARD_HOST");
+            }
+        }
+    }
+    Ok(())
+}
+
+/// RSI-COLIBRI-080 / `SEC-COLIBRI-17` (Upstream Colibri v2.5.0 PR `#3605`):
+/// PID-Reuse Safe Tunnel Stop Guard (`verify_pid_identity_before_signal`).
+/// Verifies both PID, process start-time ticks, and executable identity hash before ever sending
+/// SIGTERM/SIGKILL to a managed tunnel process, preventing accidental termination of an unrelated
+/// process that reused the same OS PID.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ManagedProcessIdentity {
+    pub pid: u32,
+    pub start_time_ticks: u64,
+    pub exe_hash_fnv1a: u64,
+}
+
+pub fn verify_pid_identity_before_signal(
+    recorded: ManagedProcessIdentity,
+    live: ManagedProcessIdentity,
+) -> Result<(), &'static str> {
+    if recorded.pid == 0 || recorded.pid != live.pid {
+        return Err("SEC_17_PID_MISMATCH_ABORT_SIGNAL");
+    }
+    if recorded.start_time_ticks != live.start_time_ticks {
+        return Err("SEC_17_PID_REUSED_START_TIME_MISMATCH");
+    }
+    if recorded.exe_hash_fnv1a != live.exe_hash_fnv1a {
+        return Err("SEC_17_PID_REUSED_EXECUTABLE_MISMATCH");
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod ghsa_hardening_tests {
     use super::*;

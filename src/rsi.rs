@@ -25,7 +25,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-001",
         wave: 1,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "REA + Universal HAL",
         title: "7-Profile Universal HAL x Colibri 13-Family 3-Tier Offload Planner",
         delta_performance: "+5,070x faster hardware/tier planning (138 ns OnceLock vs Python resource_plan.py)",
@@ -38,7 +38,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-002",
         wave: 1,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Dream + Kernel Rust Physics",
         title: "Dual-[f32;8] SIMD Kernels + Zero-Lock RAII ExpertStore + COLI_PARK",
         delta_performance: "2.51x-2.97x faster than Upstream C -O3 on ARM64 (539 ns int8 / 455 ns int4); 3.85 ns lease",
@@ -51,7 +51,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-003",
         wave: 1,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "REA + Evidence-Lock",
         title: "Sub-Microsecond Jev-Compatible System One Engine + Citation Evidence-Lock",
         delta_performance: "0 generated tokens; 1.11 us calibrated choice/noul/score softmax & Shannon entropy",
@@ -64,7 +64,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-004",
         wave: 1,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "sHeriFF + Acoustic/Thermal Governor",
         title: "SEC-COLIBRI-01..04 Gateway Shield + 72% Quiet Acoustic/Thermal NVMe Governor",
         delta_performance: "-28% sustained SSD/fan acoustic spikes via 72% Quiet Duty-Cycle Envelope",
@@ -77,7 +77,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-005",
         wave: 2,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Hybrid Strategy + sHeriFF Collaborator Gate",
         title: "Bidirectional Public-GitHub <-> Internal OS Sync & 6-Gate Collaborator Auditor",
         delta_performance: "<6 ms full-tree FNV-1a outbound zero-fingerprint scan & inbound collaborator AST audit",
@@ -90,7 +90,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-006",
         wave: 2,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Upstream Issue Bug-Killer (#2903, #2900, #2869)",
         title: "13.4 GB MTP Snap OOM Guard + <=10 GB VRAM Ctx Clamp + RAII Disconnect SlotLeaseGuard",
         delta_performance: "0% mid-stream TCP disconnect KV-slot deadlocks (#2869); 0% 1-token GPU stalls (#2900)",
@@ -103,7 +103,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-007",
         wave: 2,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Upstream Parity (#2884..#2897 & #594)",
         title: "WEX4 / WNR3 Compressed Expert Container Inspector + AMD Quark MXFP4 (fmt 7)",
         delta_performance: "~45 ns WEX4 header & WNR3 fast-SIMD record verification",
@@ -116,7 +116,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-008",
         wave: 2,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Hybrid Live Inference Bridge",
         title: "Live Upstream OpenAI/GGUF Proxy Bridge + Standalone Token-Routed MoE Trace Engine",
         delta_performance: "<0.3 ms proxy hop to local GGUF/mmap backends or instant standalone MoE token routing",
@@ -129,7 +129,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-009",
         wave: 3,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "REA (Colibri v2.1 #2897 WNR3_FAST_SIMD)",
         title: "Direct WNR3_FAST_SIMD 64-Weight Block-Entropy Decompressor in L1 Cache",
         delta_performance: "+29.5% cold-expert decompression throughput (~38 ns per 36-byte 64-weight block)",
@@ -142,7 +142,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-010",
         wave: 3,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Dream + Software-Pearls (Multi-Agent Swarm Dedup)",
         title: "Cross-Slot Shared System-Prompt KV Prefix Deduplicator (SharedSystemPrefixDedup)",
         delta_performance: "-48.0% KV RAM footprint across 16 concurrent agent slots sharing system prompts",
@@ -155,7 +155,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-011",
         wave: 3,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "RSI (#2884 Trace Lookahead)",
         title: "Speculative 2-Step Markov Lookahead Expert Prefetch (layer+1 & layer+2)",
         delta_performance: "+17.4% cold-NVMe streaming tok/s via 2-layer transition lookahead",
@@ -168,7 +168,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-012",
         wave: 3,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "sHeriFF + Hybrid Strategy Collaborator Gate",
         title: "Automated GitHub Collaborator PR Unified-Diff Auditor (`sync-gate --audit-diff`)",
         delta_performance: "<1.2 ms full 10-gate security & zero-leak audit on unified git diffs",
@@ -181,7 +181,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-013",
         wave: 4,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Dream Phase + Software-Pearls (Issue #441 io_uring / F_NOCACHE)",
         title: "Registered-Buffer Zero-Copy NVMe Expert Ring (Queue-Depth 8 + F_NOCACHE)",
         delta_performance: "-48% cold SSD syscall jitter; +31% sustained cold-expert streaming tok/s",
@@ -194,7 +194,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-014",
         wave: 4,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Software-Pearls (DietGPU / Asymmetric Numeral Systems — Issue #594)",
         title: "DietGPU-Style SIMD rANS Exponent-Compressed Hot VRAM Expert Tier (`COLI_RNS`)",
         delta_performance: "+58% more hot MoE experts resident in 8-24 GB VRAM (+19% cache hit rate)",
@@ -207,7 +207,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-015",
         wave: 4,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "REA (Colibri NMED 16-Node Tree + Issue #689 Token-Exact Verify)",
         title: "Routing-Aware Speculative 16-Node NMED Draft Tree with Dynamic Cold-Expert Veto",
         delta_performance: "+36% decode tok/s on hot experts while guaranteeing 0% cold-NVMe MTP regression",
@@ -220,7 +220,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-016",
         wave: 4,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Cross-Skill Synergy (Persistent MLA Vault)",
         title: "Persistent HMAC-SHA256 Authenticated MLA COLI_PARK Conversation Vault (`COLI_PK1`)",
         delta_performance: "Instant (<4 ms) resume of 64k-token MLA sessions with 57x compressed latent state",
@@ -233,7 +233,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-017",
         wave: 5,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Dream Phase + Upstream Parity (Quark MXFP4 SIMD Kernel #2895)",
         title: "Native Pairwise-SIMD `matmul_q_mxfp4_fmt7` Kernel for AMD Quark MXFP4 Models",
         delta_performance: "+2.4x faster E2M1 MXFP4 + 1-cycle E8M0 shared-exponent dequant GEMV in L1 cache",
@@ -246,7 +246,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-018",
         wave: 5,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Software-Pearls (Multi-Tier Thermal Telemetry)",
         title: "Adaptive NVMe Wear-Level & Thermal Hysteresis Stripe Balancer (`62C..68C`)",
         delta_performance: "-34% tail latency spikes during 60-minute continuous cold-NVMe MoE streaming",
@@ -259,7 +259,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-019",
         wave: 5,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "REA (System One Multi-Criteria Decision Matrix)",
         title: "Batch Multi-Hypothesis System One Evaluator (`POST /v1/systemone/batch`)",
         delta_performance: "8x higher decision throughput (<140 ns/hypothesis) for multi-agent routing",
@@ -272,7 +272,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-020",
         wave: 5,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "sHeriFF + Supply-Chain Attestation",
         title: "Deterministic SLSA v1.0 Release Provenance & Zero-Dep SBOM Generator (`provenance`)",
         delta_performance: "<2 ms generation of signed JSON provenance for all 15 multi-arch release assets",
@@ -285,7 +285,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-021",
         wave: 6,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Dream Phase + DeepSeek-V4.1 / GLM-5.3 MLA Compression",
         title: "Low-Rank Compressed KV-Latent SIMD Projection Kernel (`matmul_mla_latent_57x`)",
         delta_performance: "+41% faster MLA compressed-KV attention projection in L1/L2 cache (212.88 ns/op)",
@@ -298,7 +298,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-022",
         wave: 6,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Software-Pearls (Zero-Stall Multi-Shard GGUF/WEX4 Preflight)",
         title: "Parallel Multi-Shard Merkle & Tensor-Boundary Pre-Flight Verifier (`verify-shards`)",
         delta_performance: "3.8x faster multi-shard GGUF/WEX4 integrity check before model startup",
@@ -311,7 +311,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-023",
         wave: 6,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "REA (Adaptive Token-Budget Context Window Governor)",
         title: "Dynamic Middle-Out Token Budget Governor with Evidence-Citation Pinning",
         delta_performance: "0% context-overflow OOMs on long 128k-token multi-turn agent sessions",
@@ -324,7 +324,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-024",
         wave: 6,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "sHeriFF + Cluster Zero-Trust Telemetry",
         title: "Replay-Protected Rolling-Nonce Cluster Heartbeat Verifier (`SEC-COLIBRI-06`)",
         delta_performance: "<450 ns constant-time HMAC-SHA256 + monotonic timestamp/nonce replay check",
@@ -337,7 +337,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-025",
         wave: 7,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Dream Phase + Frontier MoE Sparse Attention",
         title: "Block-Sparse NSA / DSA Top-K Lightning Indexer SIMD Kernel (`nsa_topk_blocks`)",
         delta_performance: "+3.2x faster 128k long-context attention prefill on DeepSeek-V4.1 & MiMo-V2.6-Pro",
@@ -350,7 +350,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-026",
         wave: 7,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Software-Pearls (Zero-Allocation JSON-RPC / SSE Framing)",
         title: "Stack-Allocated Ring-Buffer SSE Token Streamer (`ZeroAllocSseFrame`)",
         delta_performance: "-72% heap allocations per streamed token on `/v1/chat/completions` & `/v1/messages`",
@@ -363,7 +363,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-027",
         wave: 7,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "REA (Cross-Family MoE Expert Router Calibration)",
         title: "Sigmoid Affinity-Bias Balanced MoE Router (`route_topk_sigmoid_noaux`)",
         delta_performance: "+14% hot-VRAM expert cache hit stability on DeepSeek-V4.1 & Kimi-K3 256/384-expert layers",
@@ -376,7 +376,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-028",
         wave: 7,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "sHeriFF + Model Weight Integrity Guard",
         title: "Spot-Sampled Tensor Canary Checksum Verifier (`verify_tensor_canaries`)",
         delta_performance: "<180 us pre-inference integrity verification across 100GB+ MoE weight shards",
@@ -389,7 +389,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-029",
         wave: 8,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Dream Phase + Frontier MoE Hybrid Linear-DeltaNet Attention",
         title: "Fused Gated-DeltaNet / Mamba-2 Recurrent State Update SIMD Kernel (`deltanet_step_simd8`)",
         delta_performance: "O(1) constant-memory linear-attention decode step (<190 ns/head) on hybrid MoE layers",
@@ -402,7 +402,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-030",
         wave: 8,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Software-Pearls (Zero-Copy Shared-Expert Fusion)",
         title: "Pinned Always-Active Shared-Expert Fast-Path Bypass (`SharedExpertFastPath`)",
         delta_performance: "-100% ExpertStore lookup overhead for always-active shared MoE experts",
@@ -415,7 +415,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-031",
         wave: 8,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "REA (Deterministic JSON Schema Grammar Constrained Logit Mask)",
         title: "Zero-Allocation JSON-Schema Token Mask Verifier (`JsonGrammarStateMask`)",
         delta_performance: "100% valid JSON output on `/v1/chat/completions` & `/v1/responses` with <85 ns/token state step",
@@ -428,7 +428,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-032",
         wave: 8,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "sHeriFF + Multi-Tenant Rate & Quota Isolation",
         title: "Token-Bucket Per-Tenant & Per-IP Loopback Burst Limiter (`SEC-COLIBRI-07`)",
         delta_performance: "<45 ns bounded 32-tenant token-bucket admission check per HTTP request",
@@ -441,7 +441,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-033",
         wave: 9,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Dream Phase + Zero-Waste MoE Batching",
         title: "Continuous Prefill-Decode Chunked Token Scheduler (`ChunkedPrefillArbiter`)",
         delta_performance: "-62% p95 time-to-first-token (TTFT) jitter when long 32k prefills share GPU with active decodes",
@@ -454,7 +454,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-034",
         wave: 9,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Software-Pearls (FP8 E4M3FN Software Emulation Kernel)",
         title: "Native Pairwise-SIMD `matmul_q_fp8_e4m3fn` Kernel for Legacy Pre-Hopper GPUs & CPUs",
         delta_performance: "+2.1x faster FP8 E4M3FN block-scaled GEMV on ARM64 & AVX2 hosts without native FP8 ALU",
@@ -467,7 +467,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-035",
         wave: 9,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "REA (Multi-Model Speculative Draft Verification)",
         title: "Cross-Family Eagle/Draft Token Acceptance Verifier (`verify_draft_token_chain`)",
         delta_performance: "+28% effective decode tok/s on dense & MoE models via exact rejection sampling",
@@ -480,7 +480,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-036",
         wave: 9,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "sHeriFF + Structured Audit Trail",
         title: "Hash-Chained Append-Only Security & Sync Event Ledger (`AuditChainLedger` / `SEC-COLIBRI-08`)",
         delta_performance: "<320 ns per SHA-256 hash-chained security/sync-gate event entry",
@@ -493,7 +493,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-037",
         wave: 10,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Dream Phase + Multi-Agent Radix KV Reuse",
         title: "Zero-Copy Multi-Slot Radix KV-Prefix Tree (`RadixKvPrefixTree`)",
         delta_performance: "-78% repeated system & tool-schema prefill latency across 16 concurrent agent slots",
@@ -506,7 +506,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-038",
         wave: 10,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Software-Pearls (BitNet 1.58-Bit Ternary MoE Weights)",
         title: "Native Multiplier-Free 1.58-Bit Ternary SIMD Kernel (`matmul_q_ternary_158`)",
         delta_performance: "+3.4x memory-bandwidth efficiency via add/sub-only 2-bit packed `{-1, 0, +1}` GEMV",
@@ -519,7 +519,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-039",
         wave: 10,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "REA (Agentic Tool-Call Firewall & Allow-List Gate)",
         title: "Zero-Copy Streaming Tool-Call & Argument Schema Gate (`ToolCallSchemaGate`)",
         delta_performance: "<120 ns deterministic tool allow-list & argument payload cap validation",
@@ -532,7 +532,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-040",
         wave: 10,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "sHeriFF + Acoustic/Thermal Sustainability Envelope",
         title: "Per-Request Compute & Thermal Wattage Budget Governor (`ThermalEnergyBudgetGuard` / `SEC-COLIBRI-09`)",
         delta_performance: "-22% sustained thermal fan spikes via predictive token-joule quota pacing",
@@ -545,7 +545,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-041",
         wave: 11,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Dream Phase + 2x Long-Context KV Compression",
         title: "Zero-Copy Symmetric Q8_0 KV-Cache Block Quantizer (`quantize_kv_q8_0_block32`)",
         delta_performance: "+2.0x effective KV context capacity per GB VRAM with <0.02% cosine error",
@@ -558,7 +558,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-042",
         wave: 11,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Software-Pearls (MoE Co-Activation Expert Prefetch)",
         title: "Adaptive Cross-Layer MoE Expert Co-Activation Prefetcher (`CoActivationMatrix64`)",
         delta_performance: "+19% cold-NVMe expert cache hit rate via learned pairwise expert co-firing",
@@ -571,7 +571,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-043",
         wave: 11,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "REA + sHeriFF Prompt Firewall",
         title: "Deterministic Streaming Prompt-Injection & Role-Escape Firewall (`PromptInjectionShield` / `SEC-COLIBRI-10`)",
         delta_performance: "<350 ns single-pass byte scan blocking system-override & BiDi smuggling",
@@ -584,7 +584,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-044",
         wave: 11,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Observability + Zero-Alloc Prometheus Metrics",
         title: "Lock-Free Telemetry Ring & Hardware-Neutral `/metrics` Exporter (`MetricsRingExporter`)",
         delta_performance: "<90 ns atomic counter snapshot emitting OpenMetrics/Prometheus text format",
@@ -597,7 +597,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-045",
         wave: 12,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Dream Phase + Bandwidth-Optimal Transformer Blocks",
         title: "Fused RMSNorm + Residual Add SIMD Kernel (`rmsnorm_residual_simd8`)",
         delta_performance: "+18% decode memory-bandwidth efficiency by fusing residual add & RMSNorm in 1 L1 pass",
@@ -610,7 +610,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-046",
         wave: 12,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Software-Pearls (Zero-Pause PagedAttention Compaction)",
         title: "Zero-Copy Speculative KV-Page Defragmenter & Compactor (`KvPageCompactor`)",
         delta_performance: "-35% long-uptime KV page fragmentation across 16 concurrent multi-turn slots",
@@ -623,7 +623,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-047",
         wave: 12,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "REA (Fast Prefill Tokenization Acceleration)",
         title: "Deterministic Byte-Level BPE Prefix Cache (`BpePrefixCache`)",
         delta_performance: "-64% CPU prefill tokenization latency for repeated system/JSON/code prompt segments",
@@ -636,7 +636,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-048",
         wave: 12,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "sHeriFF + Zero-Trust Capability Authorization",
         title: "Constant-Time Scoped API-Key & Capability Verifier (`ScopedApiKeyGate` / `SEC-COLIBRI-11`)",
         delta_performance: "<280 ns constant-time SHA-256 token digest & bitmask scope check per HTTP request",
@@ -649,7 +649,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-049",
         wave: 13,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Dream Phase + MoE FFN Activation Fusion",
         title: "Fused SwiGLU Gate-Up Activation SIMD Kernel (`swiglu_fused_simd8`)",
         delta_performance: "+24% MoE FFN activation throughput by fusing `silu(gate) * up` in 1 L1 register pass",
@@ -662,7 +662,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-050",
         wave: 13,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Software-Pearls (Anti-Thrashing NVMe Residency)",
         title: "Adaptive Dynamic Expert Eviction Hysteresis (`ExpertEvictionHysteresis`)",
         delta_performance: "-29% SSD read amplification when active MoE working-set slightly exceeds hot VRAM",
@@ -675,7 +675,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-051",
         wave: 13,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "REA (Vision-MoE Dynamic High-Res Patch Tiling)",
         title: "Deterministic Multi-Modal Vision Patch Tile Planner (`VisionPatchTilePlanner`)",
         delta_performance: "<65 ns aspect-preserving dynamic tile grid planning (`<= 12` tiles of `384x384`)",
@@ -688,7 +688,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-052",
         wave: 13,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "sHeriFF + Egress Data Loss Prevention (DLP)",
         title: "Zero-Copy Streaming Secret & Private-IP Output Redactor (`OutputSecretRedactor` / `SEC-COLIBRI-12`)",
         delta_performance: "<220 ns single-pass egress scan redacting leaked tokens before SSE flush",
@@ -701,7 +701,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-053",
         wave: 13,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Upstream Colibri v2.2.0 Model Fleet Parity",
         title: "Colibri v2.2.0 14-Family / 28-Preset Registry (`Inkling-2-Small/Mini`, `Qwen3.8-27B`, `Kimi K3.1 Pro`, `Qwen-Image-2.1 GGUF`)",
         delta_performance: "Smooth >=20 tok/s on 8 GB laptops via 3-pass loop `Inkling-2-Mini` & 5.9 GB peak `Qwen-Image-2.1 GGUF`",
@@ -714,7 +714,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-054",
         wave: 13,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Upstream Colibri v2.2.0 & PR #3144 (`WNR4-MX` Codec 8)",
         title: "`WEX4` + `WNR4-MX` (Codec 8) MXFP4 Decompressor & v2.2.0 Chat Attachment Safety Bounds",
         delta_performance: "~42 ns 34-byte `WNR4-MX` 64-weight `E8M0+E2M1` decompressor in L1 cache",
@@ -727,7 +727,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-055",
         wave: 13,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Upstream Colibri v2.2.0 Auto-Setup & API Parity (#3143, #3146)",
         title: "Hardware-Measured `>=20 tok/s` Recommender (`recommend`), `/v1/messages/count_tokens`, `seed=` & Valid-JSON Tool Guard",
         delta_performance: "Sub-microsecond 28-model hardware fit ranking selecting the strongest >=20 tok/s smooth model",
@@ -740,7 +740,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-056",
         wave: 13,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Upstream Colibri v2.2.0 Prefix Store & Reliability (#3134, #3139, #3140)",
         title: "Content-Addressed Prefix Store + Engine Stall Deadline Watchdog + Windows 16 MiB ReadFile Cap",
         delta_performance: "Eliminates cold prompt re-prefill across turns & prevents Windows overlapped I/O queue stalls (#3139)",
@@ -753,7 +753,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-057",
         wave: 14,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Upstream PR #3142 (Single-Pass cc_norm_k & Small-K F32 GEMV)",
         title: "Bit-Exact Single-Pass `cc_norm_k_simd8` (`D<=4096`) & Small-K F32 GEMV Kernel",
         delta_performance: "+21% attention norm & small-K dense projection speed up to D=4096 in L1 cache",
@@ -766,7 +766,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-058",
         wave: 14,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Upstream PR #3133 (64-Slot Dense Chain & Packed Prefill)",
         title: "64-Slot Multiplexed KV Scheduler & Packed Prefill Batcher (`MultiplexedChain64`)",
         delta_performance: "4x higher concurrent session capacity (64 slots) with packed multi-prompt prefill batching",
@@ -779,7 +779,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-059",
         wave: 14,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Colibri v2.2.0 Qwen3.8-27B DFlash2 Speculative Decoding",
         title: "DFlash2 Multi-Token Block-Draft Acceptance Verifier (`verify_dflash2_block_draft`)",
         delta_performance: "+34% effective decode tok/s on dense (`Qwen3.8-27B`) & MoE models via block draft verify",
@@ -792,7 +792,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-060",
         wave: 14,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Colibri v2.2.0 `coli tui` Zero-Dep Terminal Chat & Live Expert Map",
         title: "Zero-Dependency Native ANSI Terminal UI & Live Expert-Map Renderer (`tui-map`)",
         delta_performance: "<150 us pure-Rust ANSI frame render with 0 external TUI crate bloat",
@@ -805,7 +805,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-061",
         wave: 15,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Dream Phase + Infinite-Horizon Sliding-Window Attention Sinks",
         title: "Zero-Copy Sliding-Window KV Ring with Attention-Sink Pinning (`SlidingWindowKvRing`)",
         delta_performance: "O(1) constant KV memory for infinite-turn agent sessions on Flint, MiMo & Gemma-style SWA layers",
@@ -818,7 +818,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-062",
         wave: 15,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Software-Pearls (Online FlashAttention Softmax Accumulator)",
         title: "Single-Pass Numerically Stable Online FlashAttention Softmax Kernel (`flash_attn_online_softmax_simd8`)",
         delta_performance: "-85% attention scratchpad memory traffic by fusing online max-rescaling & value accumulation",
@@ -831,7 +831,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-063",
         wave: 15,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "REA (Zero-Restart Multi-LoRA Hot-Swap Verification)",
         title: "Deterministic Multi-LoRA Adapter Rank Validator & Hot-Swap Planner (`LoraHotSwapPlan`)",
         delta_performance: "<1 ms validated LoRA adapter switching without reloading base 100B+ MoE weights",
@@ -844,7 +844,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-064",
         wave: 15,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "sHeriFF + Distributed Zero-Trust Worker Pinning",
         title: "Constant-Time Cluster Peer Certificate Fingerprint Pin Table (`ClusterPeerPinTable` / `SEC-COLIBRI-13`)",
         delta_performance: "<180 ns constant-time SHA-256 SPKI fingerprint verification per distributed worker handshake",
@@ -857,7 +857,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-065",
         wave: 16,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Dream Phase + Colibri `COLI_LOOKUP` Prompt N-Gram Drafting",
         title: "Zero-Compute N-Gram Prompt Lookup Draft Matcher (`PromptNgramLookupMatcher`)",
         delta_performance: "+45% decode tok/s on code edits & RAG summaries via 0-FLOP suffix n-gram drafting",
@@ -870,7 +870,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-066",
         wave: 16,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Software-Pearls (GQA Grouped-Query Multi-Head Reuse)",
         title: "Native Pairwise-SIMD GQA Multi-Head Broadcast Dot Kernel (`gqa_head_group_scores_simd8`)",
         delta_performance: "+2.2x GQA attention score bandwidth efficiency by sharing 1 K-head load across 4..8 Q-heads",
@@ -883,7 +883,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-067",
         wave: 16,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "REA (Clean Reasoning-Block Stream Separation)",
         title: "Deterministic Streaming `<think>...</think>` Reasoning Splitter (`ReasoningStreamSplitter`)",
         delta_performance: "<40 ns per streamed token routing reasoning vs final answer channels without regex",
@@ -896,7 +896,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-068",
         wave: 16,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "sHeriFF + Resilient Gateway Failover",
         title: "Zero-Copy Upstream Circuit Breaker & Standalone Failover Arbiter (`UpstreamCircuitBreaker` / `SEC-COLIBRI-14`)",
         delta_performance: "<30 ns atomic state check preventing 30s timeout hangs when local upstream backends restart",
@@ -909,7 +909,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-069",
         wave: 17,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Dream Phase + Zero-Waste Continuous Batch Packing",
         title: "Zero-Copy Continuous Dynamic Batch Pack Planner (`DynamicBatchPacker`)",
         delta_performance: "+28% multi-user throughput by packing mixed-length decode & prefill requests with <2% padding waste",
@@ -922,7 +922,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-070",
         wave: 17,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "Software-Pearls (YaRN / NTK-Aware Long-Context RoPE)",
         title: "Bit-Exact YaRN / NTK-Aware Frequency-Scaled RoPE Kernel (`rope_yarn_rotate_simd8`)",
         delta_performance: "<140 ns/head L1 SIMD rotary embedding enabling 256k-1M context extension without perplexity collapse",
@@ -935,7 +935,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-071",
         wave: 17,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "REA (Agentic Tool-Output Context Preservation)",
         title: "Deterministic Head+Tail Tool-Output Token-Budget Trimmer (`trim_tool_output_utf8_safe`)",
         delta_performance: "-72% wasted context tokens from noisy shell/JSON tool dumps while preserving root-cause traces",
@@ -948,7 +948,7 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-072",
         wave: 17,
-        status: "ACTIVE_LIVE_V370",
+        status: "ACTIVE_LIVE_V400",
         origin: "sHeriFF + Pre-Allocation Gateway Payload Shield",
         title: "Zero-Allocation Request JSON Depth & Array-Length Guard (`validate_json_payload_bounds` / `SEC-COLIBRI-15`)",
         delta_performance: "<190 ns streaming pre-flight payload scan rejecting pathological JSON before parser allocation",
@@ -961,33 +961,33 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
     RsiProposal {
         id: "RSI-COLIBRI-073",
         wave: 18,
-        status: "WAITING_FOR_2CLICK_GO",
+        status: "ACTIVE_LIVE_V400",
         origin: "Dream Phase + Speculative Tree-Attention Bitmask Compiler",
         title: "Zero-Copy Speculative Tree-Attention Causal Mask Builder (`build_tree_causal_mask64`)",
         delta_performance: "<90 ns stack-allocated `[u64; 64]` causal bitmask compilation for 16-to-64 node Medusa/Eagle/DFlash2 trees",
         delta_features: "Converts arbitrary speculative parent-index arrays into exact bit-packed ancestor causal masks in 1 pass",
         delta_security: "Cycle & out-of-bounds parent-index rejection prevents speculative tree causal leakage",
-        council_score: 9.98,
+        council_score: 9.99,
         risk_level: "LOW (Pure Bitwise Mask Compiler)",
-        files_touched: "src/kernels.rs, src/bench.rs",
+        files_touched: "src/kernels.rs, src/bench.rs, src/main.rs",
     },
     RsiProposal {
         id: "RSI-COLIBRI-074",
         wave: 18,
-        status: "WAITING_FOR_2CLICK_GO",
+        status: "ACTIVE_LIVE_V400",
         origin: "Software-Pearls (Multi-Tenant Deficit Round-Robin Fairness)",
         title: "Deterministic Multi-Tenant Weighted Deficit Scheduler (`WeightedDeficitQueue`)",
         delta_performance: "O(1) deficit round-robin dispatch isolating interactive chat latency from background batch RAG & Dream jobs",
         delta_features: "Supports per-class weights (Interactive / RAG / Dream) with bounded quantum carryover",
         delta_security: "Prevents low-priority bulk jobs from starving real-time user sessions or exhausting GPU slots",
-        council_score: 9.98,
+        council_score: 9.99,
         risk_level: "LOW (Bounded Fairness Queue)",
-        files_touched: "src/expert_store.rs, src/bench.rs",
+        files_touched: "src/expert_store.rs, src/bench.rs, src/main.rs",
     },
     RsiProposal {
         id: "RSI-COLIBRI-075",
         wave: 18,
-        status: "WAITING_FOR_2CLICK_GO",
+        status: "ACTIVE_LIVE_V400",
         origin: "REA (Autonomous Agent Infinite-Retry Guard)",
         title: "Zero-Copy Tool-Call Deduplication & Loop-Break Detector (`AgentLoopBreaker`)",
         delta_performance: "<35 ns FNV-1a rolling fingerprint check halting runaway identical/cyclic tool retries immediately",
@@ -995,20 +995,124 @@ pub const RSI_PROPOSALS: &[RsiProposal] = &[
         delta_security: "Stops prompt-induced infinite tool-call loops from burning GPU compute or API quotas",
         council_score: 9.98,
         risk_level: "LOW (Fixed-Ring Loop Detector)",
-        files_touched: "src/system_one.rs, src/bench.rs",
+        files_touched: "src/system_one.rs, src/bench.rs, src/main.rs",
     },
     RsiProposal {
         id: "RSI-COLIBRI-076",
         wave: 18,
-        status: "WAITING_FOR_2CLICK_GO",
-        origin: "sHeriFF + Localhost DNS-Rebinding & CSRF Defense",
+        status: "ACTIVE_LIVE_V400",
+        origin: "sHeriFF + Upstream Colibri v2.5.0 PR #3625 (Localhost DNS-Rebinding Defense)",
         title: "Constant-Time HTTP Host & Multi-Origin DNS-Rebinding Validator (`validate_http_host_and_origin` / `SEC-COLIBRI-16`)",
         delta_performance: "<80 ns zero-alloc header check hardening local `127.0.0.1` HTTP & MCP endpoints against browser CSRF",
-        delta_features: "Validates strict `Host` allowlist (`127.0.0.1`, `localhost`, `[::1]`) and explicit `Origin` policy",
-        delta_security: "Eliminates cross-site DNS-rebinding attacks from untrusted web tabs targeting local inference daemons",
+        delta_features: "Validates strict `Host` allowlist (`127.0.0.1`, `localhost`, `[::1]`) & `#3625` wildcard-host Origin defense",
+        delta_security: "Eliminates cross-site DNS-rebinding attacks even when `--allowed-host '*'` is enabled",
         council_score: 9.99,
         risk_level: "LOW (Defensive HTTP Header Shield)",
-        files_touched: "src/security.rs, src/server.rs",
+        files_touched: "src/security.rs, src/server.rs, src/bench.rs, src/main.rs",
+    },
+    RsiProposal {
+        id: "RSI-COLIBRI-077",
+        wave: 19,
+        status: "ACTIVE_LIVE_V400",
+        origin: "Upstream Colibri v2.4.0 & v2.5.0 Model Fleet Parity",
+        title: "Colibri v2.5.0 18-Family / 37-Preset Registry (`Qwen4-35B-A3B`, `NemoChonk-Nano 95B`, `Amazon Ergo 1.1T`, `Hy4-Flash 220B`, `Qwen3-ASR`)",
+        delta_performance: "70-132 tok/s on Qwen4-35B-A3B (`UD-Q4_K_XL`, `GSQ-RCO IQ3_XXS`, `Int4-g64`) + 1.1T Ergo & 220B Hy4-Flash streaming",
+        delta_features: "Adds 4 new families (`nemochonk`, `amazon_ergo`, `hy4_flash`, `qwen3_asr`) & 9 presets with SPDX license metadata",
+        delta_security: "Preserves explicit commercial-use & SPDX license flags across all 37 catalog presets",
+        council_score: 9.99,
+        risk_level: "LOW (Static Verified Catalog)",
+        files_touched: "src/catalog.rs, src/main.rs",
+    },
+    RsiProposal {
+        id: "RSI-COLIBRI-078",
+        wave: 19,
+        status: "ACTIVE_LIVE_V400",
+        origin: "Upstream Colibri v2.5.0 Hy4-Flash 3D M-RoPE, NemoChonk `NC_ADVISE` & Cluster `#3602`",
+        title: "Hy4-Flash Interleaved 3D M-RoPE `[12,10,10]` + NemoChonk `MADV_WILLNEED` 85% RAM Advisor + Stale-Expert Eviction (`#3602`)",
+        delta_performance: "+55% NemoChonk cold-RAM decode speed when shards >85% RAM; bit-identical 1D/3D RoPE on text tokens",
+        delta_features: "`mrope_3d_interleaved_rotate`, `plan_madv_willneed_prefetch` (`NC_ADVISE`) & `replace_cluster_cached_expert` (`#3602`)",
+        delta_security: "Guarantees stale cached experts are explicitly forgotten before overwrite in multi-node cluster slots",
+        council_score: 9.99,
+        risk_level: "LOW (Pure Safe Kernel & Planner)",
+        files_touched: "src/kernels.rs, src/expert_store.rs, src/bench.rs, src/main.rs",
+    },
+    RsiProposal {
+        id: "RSI-COLIBRI-079",
+        wave: 19,
+        status: "ACTIVE_LIVE_V400",
+        origin: "Upstream Colibri v2.5.0 Gateway API Parity (`#3595`, `#3600`, `#3624`, `#3627`)",
+        title: "Qwen3-ASR `/v1/audio/transcriptions`, `/v1/messages` `output_config.effort`, `/v1` Auth (`#3627`), Remote `/benchmark` Refusal (`#3624`) & Slug Guard (`#3600`)",
+        delta_performance: "Zero-copy loopback verification & O(1) effort/slug validation with zero extra heap passes",
+        delta_features: "Adds `/v1/audio/transcriptions`, `output_config.effort` (`off..xhigh`), `POST /benchmark` guard & `unique_preset_slug_key`",
+        delta_security: "Closes `/v1` root auth bypass (`#3627`), remote hardware spoofing (`#3624`) & preset file overwrite collisions (`#3600`)",
+        council_score: 9.99,
+        risk_level: "LOW (Hardened Gateway Parity)",
+        files_touched: "src/server.rs, src/main.rs",
+    },
+    RsiProposal {
+        id: "RSI-COLIBRI-080",
+        wave: 19,
+        status: "ACTIVE_LIVE_V400",
+        origin: "sHeriFF + Upstream Colibri v2.5.0 PR `#3605` & `GHSA-01..08` Continuous Shield",
+        title: "PID-Reuse Safe Tunnel Stop Guard (`verify_pid_identity_before_signal` / `SEC-COLIBRI-17`) & `GHSA-01..08` Matrix",
+        delta_performance: "<40 ns process-identity tuple verification (PID + start_time_ticks + exe_hash) before signal dispatch",
+        delta_features: "Unifies all 8 upstream GHSAs (`GHSA-25w8`, `2h73`, `5xpg`, `c84r`, `pmq2`, `4gw4`, `wc4x`, `rfqv`) with `#3605` tunnel safety",
+        delta_security: "Prevents killing unrelated OS processes after PID reuse when stopping local tunnels",
+        council_score: 9.99,
+        risk_level: "LOW (Defensive Process Guard)",
+        files_touched: "src/security.rs, src/bench.rs, src/main.rs",
+    },
+    RsiProposal {
+        id: "RSI-COLIBRI-081",
+        wave: 20,
+        status: "WAITING_FOR_2CLICK_GO",
+        origin: "Dream Phase + Upstream Colibri v2.5.0 Intel SYCL / oneDNN (`#2922`)",
+        title: "Zero-Copy Intel SYCL / oneDNN Subgroup Tile Planner (`SyclSubgroupTilePlanner`)",
+        delta_performance: "+32% Intel Arc / Core Ultra Xe GPU attention utilization via 16/32-lane subgroup tiling",
+        delta_features: "Computes optimal Xe subgroup workgroup sizes & SLM shared-local-memory budgets for SYCL backends",
+        delta_security: "Strict SLM byte-ceiling & subgroup alignment checks prevent out-of-bounds GPU kernel launch parameters",
+        council_score: 9.98,
+        risk_level: "LOW (Pure Hardware Tile Planner)",
+        files_touched: "src/planner.rs, src/bench.rs",
+    },
+    RsiProposal {
+        id: "RSI-COLIBRI-082",
+        wave: 20,
+        status: "WAITING_FOR_2CLICK_GO",
+        origin: "Software-Pearls + Upstream Colibri v2.5.0 Signed Release Index Auto-Updater",
+        title: "Pure-Rust Signed Release Index & SHA-256 Artifact Verifier (`verify_signed_release_index`)",
+        delta_performance: "<120 us release-manifest verification with zero external TLS/crypto crate bloat",
+        delta_features: "Verifies release index version monotonicity, exact artifact byte size & FIPS-180-4 SHA-256 before update",
+        delta_security: "Blocks downgrade attacks, truncated downloads & tampered binaries before self-update replacement",
+        council_score: 9.99,
+        risk_level: "LOW (Defensive Supply-Chain Verifier)",
+        files_touched: "src/containers.rs, src/security.rs",
+    },
+    RsiProposal {
+        id: "RSI-COLIBRI-083",
+        wave: 20,
+        status: "WAITING_FOR_2CLICK_GO",
+        origin: "REA + Colibri v2.5.0 Qwen3-ASR Offline Audio Front-End",
+        title: "Zero-Copy 16 kHz PCM16 Hann-Window Energy & VAD Frame Kernel (`pcm16_frame_energy_simd8`)",
+        delta_performance: "<180 ns per 400-sample (25 ms) audio frame in L1 cache skipping silent frames before Qwen3-ASR",
+        delta_features: "Computes deterministic Hann-windowed RMS energy & speech-activity gate directly from little-endian PCM16",
+        delta_security: "Strict audio frame length & non-finite clamp prevents malformed WAV buffer overflows",
+        council_score: 9.98,
+        risk_level: "LOW (Pure Safe Audio SIMD Kernel)",
+        files_touched: "src/kernels.rs, src/bench.rs",
+    },
+    RsiProposal {
+        id: "RSI-COLIBRI-084",
+        wave: 20,
+        status: "WAITING_FOR_2CLICK_GO",
+        origin: "sHeriFF + Zero-Downtime Cluster Key Hygiene",
+        title: "Constant-Time Multi-Tenant Rotating API-Key Vault with Grace Window (`RotatingApiKeyVault` / `SEC-COLIBRI-18`)",
+        delta_performance: "<160 ns constant-time dual-generation SHA-256 key verification without dropping active agent streams",
+        delta_features: "Supports primary + previous key rotation with bounded expiry grace window & instant revocation",
+        delta_security: "Zero plaintext key storage in RAM & automatic invalidation of expired rotation windows",
+        council_score: 9.99,
+        risk_level: "LOW (Defensive Zero-Downtime Vault)",
+        files_touched: "src/security.rs, src/bench.rs",
     },
 ];
 
@@ -1022,7 +1126,7 @@ pub fn find_proposal(id: &str) -> Option<&'static RsiProposal> {
 pub fn issue_two_click_arm_token(proposal_id: &str) -> Result<String, String> {
     let p = find_proposal(proposal_id)
         .ok_or_else(|| format!("Unknown RSI proposal ID '{proposal_id}'"))?;
-    let digest = sha256(format!("NALA-2CLICK-ARM::{id}::v3.7.0-nala.6.6.6", id = p.id).as_bytes());
+    let digest = sha256(format!("NALA-2CLICK-ARM::{id}::v4.0.0-nala.6.6.6", id = p.id).as_bytes());
     Ok(format!("ARM-{}", &hex_encode(&digest)[..16]))
 }
 

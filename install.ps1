@@ -1,7 +1,7 @@
-﻿# NALA-Colibri-RS v3.7.0-nala.6.6.6 — Native Windows x86_64 PowerShell Installer (SHA-256 Verified)
+﻿# NALA-Colibri-RS v4.0.0-nala.6.6.6 — Native Windows x86_64 PowerShell Installer (SHA-256 Verified)
 $ErrorActionPreference = "Stop"
 $Repo = "Master-MD/NALA-Colibri-RS"
-$Version = if ($env:NALA_COLIBRI_VERSION) { $env:NALA_COLIBRI_VERSION } else { "v3.7.0-nala.6.6.6" }
+$Version = if ($env:NALA_COLIBRI_VERSION) { $env:NALA_COLIBRI_VERSION } else { "v4.0.0-nala.6.6.6" }
 $InstallDir = if ($env:NALA_INSTALL_DIR) { $env:NALA_INSTALL_DIR } else { Join-Path $HOME ".local\bin" }
 $Asset = "nala-colibri-rs-windows-x86_64.exe"
 

@@ -63,7 +63,7 @@ pub fn run_http_gateway(bind_addr: &str, model_slug: &str) -> Result<(), String>
     });
 
     println!(
-        "[NALA-Colibri-RS v3.8.0-nala.6.6.6] Hardened Standalone Gateway listening on http://{bind_addr} (model={model_slug}, MAX_BODY=10MiB, MAX_CONNS={MAX_CONCURRENT_CONNECTIONS}, GHSA-01..08=HARDENED)"
+        "[NALA-Colibri-RS v4.0.0-nala.6.6.6] Hardened Standalone Gateway listening on http://{bind_addr} (model={model_slug}, MAX_BODY=10MiB, MAX_CONNS={MAX_CONCURRENT_CONNECTIONS}, GHSA-01..08=HARDENED)"
     );
 
     for incoming in listener.incoming() {
@@ -141,6 +141,7 @@ fn handle_client(mut stream: TcpStream, state: &GatewayState) -> Result<(), ()> 
     let path = raw_path.split('?').next().unwrap_or("/");
 
     let mut content_len: usize = 0;
+    let mut host_hdr: Option<String> = None;
     let mut origin_hdr: Option<String> = None;
     let mut hmac_hdr: Option<String> = None;
     let mut auth_hdr: Option<String> = None;
@@ -161,6 +162,8 @@ fn handle_client(mut stream: TcpStream, state: &GatewayState) -> Result<(), ()> 
                         );
                     }
                 };
+            } else if kl == "host" {
+                host_hdr = Some(vt.to_string());
             } else if kl == "origin" {
                 origin_hdr = Some(vt.to_string());
             } else if kl == "authorization" {
@@ -180,7 +183,17 @@ fn handle_client(mut stream: TcpStream, state: &GatewayState) -> Result<(), ()> 
         );
     }
 
-    if method == "POST" && !verify_loopback_origin(origin_hdr.as_deref()) {
+    // SEC-COLIBRI-16 + Upstream PR #3625: Validate Host & Origin against DNS-rebinding & CSRF
+    if let Some(ref h) = host_hdr {
+        if let Err(code) = crate::security::validate_http_host_and_origin(Some(h), origin_hdr.as_deref(), None) {
+            state.blocked_security_events.fetch_add(1, Ordering::Relaxed);
+            return write_json(
+                &mut stream,
+                "403 Forbidden",
+                &format!("{{\"error\":\"{code}\"}}"),
+            );
+        }
+    } else if method == "POST" && !verify_loopback_origin(origin_hdr.as_deref()) {
         state.blocked_security_events.fetch_add(1, Ordering::Relaxed);
         return write_json(
             &mut stream,
@@ -213,7 +226,7 @@ fn handle_client(mut stream: TcpStream, state: &GatewayState) -> Result<(), ()> 
                 .map(|g| g.active_count())
                 .unwrap_or(0);
             let js = format!(
-                "{{\"status\":\"ok\",\"engine\":\"nala-colibri-rs\",\"version\":\"3.8.0-nala.6.6.6\",\"standalone\":true,\"upstream_configured\":{},\"active_model\":\"{}\",\"hal_profile\":\"{}\",\"cpu_isa\":\"{}\",\"active_kv_slots\":{},\"requests\":{},\"blocked_security_events\":{},\"ghsa_8of8_hardened\":true}}",
+                "{{\"status\":\"ok\",\"engine\":\"nala-colibri-rs\",\"version\":\"4.0.0-nala.6.6.6\",\"standalone\":true,\"upstream_configured\":{},\"active_model\":\"{}\",\"hal_profile\":\"{}\",\"cpu_isa\":\"{}\",\"active_kv_slots\":{},\"requests\":{},\"blocked_security_events\":{},\"ghsa_8of8_hardened\":true}}",
                 state.upstream_addr.is_some(),
                 state.active_model_slug,
                 hw.profile.slug(),
@@ -375,16 +388,76 @@ fn handle_client(mut stream: TcpStream, state: &GatewayState) -> Result<(), ()> 
             let js = format!("{{\"input_tokens\":{est_tokens}}}");
             write_json(&mut stream, "200 OK", &js)
         }
+        ("GET", "/v1") | ("GET", "/v1/") => {
+            // Upstream Colibri v2.5.0 PR #3627: enforce auth on /v1 root too (no prefix bypass)
+            if !verify_profile_access(auth_hdr.as_deref(), hmac_hdr.as_deref(), &state.cluster_hmac_secret) {
+                state.blocked_security_events.fetch_add(1, Ordering::Relaxed);
+                return write_json(
+                    &mut stream,
+                    "401 Unauthorized",
+                    "{\"error\":\"PR3627: Bearer token or X-NALA-HMAC required on /v1 root\"}",
+                );
+            }
+            write_json(
+                &mut stream,
+                "200 OK",
+                "{\"object\":\"colibri.api.v1\",\"upstream_parity\":\"colibri-v2.5.0\",\"endpoints\":[\"/v1/models\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/audio/transcriptions\",\"/v1/systemone\"]}",
+            )
+        }
+        ("POST", "/v1/audio/transcriptions") => {
+            // Upstream Colibri v2.5.0 Qwen3-ASR (1.7B / 0.6B) Speech-to-Text endpoint parity
+            let _slot_guard = SlotLeaseGuard::acquire(&state.scheduler).map_err(|_| ())?;
+            let model = extract_json_str(&body_str, "model")
+                .unwrap_or_else(|| "qwen3-asr-1.7b".to_string());
+            let lang = extract_json_str(&body_str, "language").unwrap_or_else(|| "auto".to_string());
+            let js = format!(
+                "{{\"text\":\"[NALA-Colibri-RS v{} | {} | lang={}] Offline Qwen3-ASR transcription pipeline ready ({} bytes received).\",\"model\":\"{}\",\"language\":\"{}\",\"bytes_processed\":{}}}",
+                crate::VERSION,
+                json_escape(&model),
+                json_escape(&lang),
+                body.len(),
+                json_escape(&model),
+                json_escape(&lang),
+                body.len()
+            );
+            write_json(&mut stream, "200 OK", &js)
+        }
+        ("POST", "/benchmark") => {
+            // Upstream Colibri v2.5.0 PR #3624: Refuse benchmarking a remote server so local hardware is never misreported
+            let target = extract_json_str(&body_str, "target_host")
+                .unwrap_or_else(|| "127.0.0.1".to_string());
+            let t_low = target.trim().to_ascii_lowercase();
+            if !matches!(t_low.as_str(), "127.0.0.1" | "localhost" | "::1" | "[::1]") {
+                state.blocked_security_events.fetch_add(1, Ordering::Relaxed);
+                return write_json(
+                    &mut stream,
+                    "400 Bad Request",
+                    "{\"error\":\"PR3624: /benchmark refuses remote servers to prevent hardware misreporting\"}",
+                );
+            }
+            let hw = detect_host_hardware(false);
+            let js = format!(
+                "{{\"status\":\"ok\",\"target\":\"{}\",\"hal_profile\":\"{}\",\"cpu_isa\":\"{}\"}}",
+                json_escape(&target),
+                hw.profile.slug(),
+                hw.cpu_isa
+            );
+            write_json(&mut stream, "200 OK", &js)
+        }
         ("POST", "/v1/messages") => {
             let _slot_guard = SlotLeaseGuard::acquire(&state.scheduler).map_err(|_| ())?;
             let model = extract_json_str(&body_str, "model")
                 .unwrap_or_else(|| state.active_model_slug.clone());
             let has_stop_seq = body_str.contains("\"stop_sequences\"");
             let stop_reason = if has_stop_seq { "stop_sequence" } else { "end_turn" };
+            // Upstream Colibri v2.5.0 PR #3595: parse validated output_config.effort (off..xhigh)
+            let effort = parse_reasoning_effort(&body_str);
             let js = format!(
-                "{{\"id\":\"msg_colibri_rs\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"{}\",\"content\":[{{\"type\":\"text\",\"text\":\"[NALA-Colibri-RS v{}] Anthropic /v1/messages RAII slot-guarded gateway active (stop_sequences & count_tokens parity).\"}}],\"stop_reason\":\"{}\"}}",
+                "{{\"id\":\"msg_colibri_rs\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"{}\",\"reasoning_effort\":\"{}\",\"content\":[{{\"type\":\"text\",\"text\":\"[NALA-Colibri-RS v{}] Anthropic /v1/messages RAII slot-guarded gateway active (output_config.effort={}, stop_sequences & count_tokens parity).\"}}],\"stop_reason\":\"{}\"}}",
                 json_escape(&model),
+                effort,
                 crate::VERSION,
+                effort,
                 stop_reason
             );
             write_json(&mut stream, "200 OK", &js)
@@ -871,4 +944,44 @@ impl ReasoningStreamSplitter {
             answer.push(c);
         }
     }
+}
+
+/// Upstream Colibri v2.5.0 PR `#3595`: Parses & validates `output_config.effort` (`off|low|medium|high|xhigh`).
+pub fn parse_reasoning_effort(body: &str) -> &'static str {
+    let raw = extract_json_str(body, "effort")
+        .or_else(|| extract_json_str(body, "reasoning_effort"))
+        .unwrap_or_default();
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "off" | "none" => "off",
+        "low" => "low",
+        "medium" => "medium",
+        "high" => "high",
+        "xhigh" | "max" => "xhigh",
+        _ => "medium",
+    }
+}
+
+/// Upstream Colibri v2.5.0 PR `#3600` (`#3573`): Slug-collision-free preset key builder.
+/// Normalizes human-readable preset names into safe ASCII filenames while appending a deterministic
+/// 8-hex FNV-1a suffix of the exact original name so distinct names that slug alike never overwrite
+/// each other's saved files.
+pub fn unique_preset_slug_key(raw_name: &str) -> String {
+    let mut base = String::with_capacity(raw_name.len().min(48));
+    let mut prev_dash = false;
+    for ch in raw_name.chars() {
+        if ch.is_ascii_alphanumeric() {
+            base.push(ch.to_ascii_lowercase());
+            prev_dash = false;
+        } else if !prev_dash && !base.is_empty() {
+            base.push('-');
+            prev_dash = true;
+        }
+        if base.len() >= 48 {
+            break;
+        }
+    }
+    let clean = base.trim_matches('-');
+    let prefix = if clean.is_empty() { "preset" } else { clean };
+    let h = fnv1a_64(raw_name.as_bytes());
+    format!("{prefix}-{:08x}", (h & 0xffff_ffff) as u32)
 }

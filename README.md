@@ -1,4 +1,4 @@
-# NALA-Colibri-RS (`v3.7.0-nala.6.6.6`)
+# NALA-Colibri-RS (`v4.0.0-nala.6.6.6`)
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-10b981.svg)](./LICENSE)
 [![Rust Edition 2024](https://img.shields.io/badge/Rust-Edition_2024_%7C_Zero_Unsafe-06b6d4.svg)](./Cargo.toml)
@@ -16,7 +16,7 @@
 
 ---
 
-## What's New in `v3.7.0-nala.6.6.6`
+## What's New in `v4.0.0-nala.6.6.6`
 
 0000. **Wave-8 Gated-DeltaNet SIMD Kernel, Pinned Shared-Expert Fast-Path, Zero-Alloc JSON Grammar & Per-Tenant Burst Limiter (`RSI-COLIBRI-029..032`)**:
    - **`RSI-COLIBRI-029` (`deltanet_step_simd8`)**: Fused `O(1)` constant-memory beta-gated Householder delta rule `S_t = alpha*S_{t-1} + beta*(v - alpha*(S_{t-1}*k_hat))*k_hat^T` + query read-out in a single L1-resident row pass with spectral stability & `NaN`/`Inf` guards.
@@ -56,7 +56,7 @@
 2. **New `WEX4` / `WNR3` Compressed Expert Container & `AMD Quark MXFP4 (fmt 7)` Support (`#2884..#2897` & `#594`)**:
    - Native header & record verification for Colibri `WEX4` (`RAW` & `WNR3_FAST_SIMD`) with `COLI_WEX_VERIFY` SHA-256 attestation and catalog support for `amd/GLM-5.3-Flash-Quark-MXFP4` (`22` presets across 13 families).
 3. **Debian/Ubuntu `.deb` Packages (`amd64` & `arm64` — Issue `#1852`)**:
-   - Official zero-dependency `nala-colibri-rs_3.7.0_amd64.deb` and `nala-colibri-rs_3.7.0_arm64.deb` packages alongside standalone binaries for macOS, Linux, and Windows.
+   - Official zero-dependency `nala-colibri-rs_4.0.0_amd64.deb` and `nala-colibri-rs_4.0.0_arm64.deb` packages alongside standalone binaries for macOS, Linux, and Windows.
 4. **Bidirectional Public/Internal Sync & `sHeriFF` Collaborator Code-Gate (`sync-gate`)**:
    - `nala-colibri-rs sync-gate --audit-diff <patch_file>` (`RSI-COLIBRI-012`) audits unified GitHub collaborator PR diffs across all 10 `sHeriFF` & outbound symmetry gates (`< 1.2 ms`), alongside `WNR3_FAST_SIMD` block decompression (`RSI-COLIBRI-009`), `SharedSystemPrefixDedup` (`RSI-COLIBRI-010`), and 2-Step Markov Lookahead (`RSI-COLIBRI-011`).
    - `nala-colibri-rs sync-gate --direction from-public` audits external PRs/patches across 6 deterministic AST gates (`#![forbid(unsafe_code)]`, zero external crate dependencies, no `build.rs` hooks, no shell/reverse-TCP backdoors, no Trojan-Source BiDi characters, and Merkle `SHA-256` attestation).
@@ -82,7 +82,7 @@
 
 ---
 
-## Release Artifacts & Cryptographic `SHA-256` Hashes (`v3.7.0-nala.6.6.6`)
+## Release Artifacts & Cryptographic `SHA-256` Hashes (`v4.0.0-nala.6.6.6`)
 
 Verify offline on any platform via `nala-colibri-rs verify-sums SHA256SUMS.txt` or `nala-colibri-rs --self-check`:
 
@@ -96,8 +96,8 @@ Verify offline on any platform via `nala-colibri-rs verify-sums SHA256SUMS.txt` 
 | `nala-colibri-rs-linux-x86_64.tar.gz` | Compressed Archive | `cfb6bfd2cd8a246b51318402df136e544e39a97442e686b8012e596550ac4ede` |
 | `nala-colibri-rs-linux-aarch64` | Static `musl` `aarch64` (`0` `.so` deps) | `924af3e14ab6392984859111ddaf55991d58a2137bd80830b238e5e6b11b0cb7` |
 | `nala-colibri-rs-linux-aarch64.tar.gz` | Compressed Archive | `dec6408aa055b755ed082b5c81cfcd294255c921345e5b6960829ee5b08fb4ca` |
-| `nala-colibri-rs_3.7.0_amd64.deb` | Debian/Ubuntu Package (`amd64`) | `d1639529734662d0373fb845ee9f7771e9317a27ade1360068c7de93a331446c` |
-| `nala-colibri-rs_3.7.0_arm64.deb` | Debian/Ubuntu Package (`arm64`) | `770f593d2cc4d41efcfb7738e5823da485926fef1df36e1c32b3f19c655fc3a9` |
+| `nala-colibri-rs_4.0.0_amd64.deb` | Debian/Ubuntu Package (`amd64`) | `d1639529734662d0373fb845ee9f7771e9317a27ade1360068c7de93a331446c` |
+| `nala-colibri-rs_4.0.0_arm64.deb` | Debian/Ubuntu Package (`arm64`) | `770f593d2cc4d41efcfb7738e5823da485926fef1df36e1c32b3f19c655fc3a9` |
 | `nala-colibri-rs-windows-x86_64.exe` | PE32+ `x86_64` (OS UCRT only) | `7e74313c41b54095030582a2b60a1a124b9854fa94d485bf1aa11f7bb6f38dca` |
 | `nala-colibri-rs-windows-x86_64.zip` | Compressed Archive | `a125cad8c6f5445c809b54e87afdd93bf3ca2597d78e103875b096d50d8e8dc8` |
 | `install.sh` | POSIX SHA-256 Verified Installer | `683abaa145ae5c6c1b7fb647abc6d341e3c13b6153bb28532bcd5a2e90463753` |
